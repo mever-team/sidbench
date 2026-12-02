@@ -27,6 +27,9 @@ MARKER_PATTERNS = {marker: re.compile(rf'(?<![A-Za-z0-9]){marker}(?![A-Za-z0-9])
 # (and the 'datasets' list) are ignored in the config file, so the command line fully replaces it.
 DATA_OPTIONS = {'realPath', 'fakePath', 'dataPath', 'dataRoot', 'datasets'}
 
+# Source name of datasets that have none, e.g. --realPath/--fakePath without --source
+UNNAMED = 'unnamed'
+
 FAMILIES_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'configs', 'families.yaml')
 
 # Fields of each entry in the 'datasets' list of a config file: (types, required fields)
@@ -58,6 +61,25 @@ def load_families(path=FAMILIES_FILE):
             families[key] = str(family)
 
     return families
+
+
+def folder_name(path):
+    """The name of a folder, e.g. ../data/my_photos/ -> my_photos."""
+    return os.path.basename(os.path.normpath(os.path.abspath(path)))
+
+
+def safe_source(name):
+    """A source name that can be used as a folder name in the results path."""
+    name = str(name or '').replace('/', '_').replace('\\', '_').strip()
+    return name if name not in ('', '.', '..') else UNNAMED
+
+
+def group_by_source(datasets):
+    """The datasets grouped by source, in order of first appearance. Each source gets its own results folder."""
+    groups = {}
+    for entry in datasets:
+        groups.setdefault(entry.get('source') or UNNAMED, []).append(entry)
+    return groups
 
 
 def is_same_folder(path_a, path_b):
@@ -134,7 +156,7 @@ def find_generators(root, source=None):
         raise SystemExit(f'{root} has no subfolders. --dataRoot expects one subfolder per generator, '
                          f'each containing {REAL_MARKER} and {FAKE_MARKER} folders.')
 
-    source = source or os.path.basename(os.path.normpath(os.path.abspath(root)))
+    source = source or folder_name(root)
 
     return [
         dict(real_path=os.path.join(root, name), fake_path=os.path.join(root, name),
@@ -226,6 +248,9 @@ def build_datasets(opt, config_datasets=None):
     Only one way of giving the data is used, in this order: --realPath with --fakePath, --dataPath,
     --dataRoot, the 'datasets' list of a config file. With --dataRoot, --source sets the source name;
     with a 'datasets' list, it keeps only the entries with that source.
+
+    Every entry gets a source name, which also names its results folder: --source if given, else the
+    folder's name for --dataRoot and --dataPath, else 'unnamed'.
     """
     if (opt.realPath is None) != (opt.fakePath is None):
         raise SystemExit('--realPath and --fakePath must be given together')
@@ -240,7 +265,7 @@ def build_datasets(opt, config_datasets=None):
         datasets = [dict(real_path=opt.realPath, fake_path=opt.fakePath, source=opt.source,
                          generative_model=opt.generativeModel, family=opt.family)]
     elif opt.dataPath is not None:
-        datasets = [dict(real_path=opt.dataPath, fake_path=opt.dataPath, source=opt.source,
+        datasets = [dict(real_path=opt.dataPath, fake_path=opt.dataPath, source=opt.source or folder_name(opt.dataPath),
                          generative_model=opt.generativeModel, family=opt.family)]
     elif opt.dataRoot is not None:
         datasets = find_generators(opt.dataRoot, opt.source)
@@ -260,6 +285,8 @@ def build_datasets(opt, config_datasets=None):
 
     families = load_families()
     for entry in datasets:
+        # The source names the dataset's results folder, so every entry needs one that is a valid folder name
+        entry['source'] = safe_source(entry.get('source'))
         if entry.get('family') is None and entry.get('generative_model'):
             entry['family'] = families.get(entry['generative_model'].lower(), 'unknown')
 

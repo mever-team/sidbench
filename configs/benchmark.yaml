@@ -8,8 +8,11 @@
 # Without a config file, benchmark.py uses the models in models/models.py and needs --dataRoot,
 # --dataPath or --realPath/--fakePath for the data.
 
-# Results go to <resultFolder>/<trainedOn>/<modelName>/<preprocessing and degradation settings>/
+# Results go to <resultFolder>/<dataset name>/<trainedOn>/<modelName>/<preprocessing and degradation settings>/
+# The dataset name is source, or else the dataRoot folder's name. If any folder the run would write already
+# has results, the script stops before loading a model; set overwrite: true to replace them.
 resultFolder: results
+overwrite: false
 
 # Resize images to loadSize x loadSize (null = no resizing), then crop the centre to cropSize.
 # LGrad always uses cropSize 256, whatever is set here.

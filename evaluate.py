@@ -1,10 +1,11 @@
 import argparse
+import copy
 import os
 import json
 from numpyencoder import NumpyEncoder
 
 from dataset.dataset import SyntheticImagesDataset
-from dataset.sources import build_datasets, DATASET_FIELDS, DATA_OPTIONS
+from dataset.sources import build_datasets, group_by_source, DATASET_FIELDS, DATA_OPTIONS
 from dataset import patch_collate
 
 import shutil
@@ -14,7 +15,7 @@ from tqdm import tqdm
 
 import numpy as np
 
-from models import get_model
+from models import get_model, FIXED_CROP_SIZES
 from utils.evaluation_utils import calculate_performance_metrics
 
 from options import EvalOptions
@@ -128,7 +129,11 @@ def validate(model, loader, device, dataset_length, find_threshold=False):
     return calculate_performance_metrics(y_true, y_pred, find_threshold)
 
 
-def get_results_path(opt):
+def get_results_path(opt, source):
+    """
+    <resultFolder>/<source>/<modelName>/<preprocessing and degradation settings>. benchmark.py also sets
+    opt.trainedOn, which adds a folder before modelName so checkpoints of the same model are kept apart.
+    """
     components = []
 
     if opt.cropSize is not None:
@@ -147,8 +152,34 @@ def get_results_path(opt):
     if opt.gaussianSigma is not None:
         components.append(f"gaussian_{opt.gaussianSigma}")
 
-    output_folder = os.path.join(opt.resultFolder, opt.modelName, '_'.join(components))
+    trained_on = [opt.trainedOn] if getattr(opt, 'trainedOn', None) else []
+    output_folder = os.path.join(opt.resultFolder, source, *trained_on, opt.modelName, '_'.join(components))
     return output_folder
+
+
+def planned_results_paths(datasets, opt):
+    """The result folders run_for_model() will write, known before the model is loaded."""
+    planned_opt = copy.copy(opt)
+    # get_model() changes cropSize for some models, which changes the folder name
+    planned_opt.cropSize = FIXED_CROP_SIZES.get(opt.modelName, opt.cropSize)
+    return [get_results_path(planned_opt, source) for source in group_by_source(datasets)]
+
+
+def check_results_folders(paths, overwrite=False):
+    """Stop before any work if results would be replaced, unless overwrite is set."""
+    duplicates = sorted({path for path in paths if paths.count(path) > 1})
+    if duplicates:
+        raise SystemExit('These result folders would be written more than once in this run, so earlier results '
+                         'would be lost (is an entry listed twice?):\n  ' + '\n  '.join(duplicates))
+
+    if overwrite:
+        return
+
+    existing = [path for path in paths if os.path.isdir(path) and os.listdir(path)]
+    if existing:
+        shown = existing[:10] + ([f'... and {len(existing) - 10} more'] if len(existing) > 10 else [])
+        raise SystemExit('Results already exist in:\n  ' + '\n  '.join(shown) +
+                         '\nUse another --resultFolder or --source, or add --overwrite to replace them.')
 
 
 
@@ -157,33 +188,36 @@ def run_for_model(datasets, model, opt):
 
     collate_fn = patch_collate if opt.modelName == 'Fusing' else None
 
-    all_metrics = []
-    for dataset_params in datasets:
-        set_random_seed()
+    # Each source (dataset) gets its own results folder
+    for source, source_datasets in group_by_source(datasets).items():
+        all_metrics = [evaluate_dataset(dataset_params, model, device, collate_fn, opt) for dataset_params in source_datasets]
+        write_metrics(get_results_path(opt, source), all_metrics)
 
-        dataset = SyntheticImagesDataset(real_list=dataset_params['real_images'], fake_list=dataset_params['fake_images'],
-                                         opt=opt, process_fn=processing)
 
-        source = dataset_params.get('source', 'N/A') or 'N/A'
-        generative_model = dataset_params.get('generative_model', 'N/A') or 'N/A'
-        dataset_length = len(dataset) if dataset is not None else 'N/A'
-        print(f'Source: {source:<20} Generative Model: {generative_model:<20} Dataset Length: {dataset_length:<15}')
+def evaluate_dataset(dataset_params, model, device, collate_fn, opt):
+    """Evaluate the model on one dataset entry and return its metrics, labelled with source, generator and family."""
+    set_random_seed()
 
-        loader = torch.utils.data.DataLoader(dataset, 
-                                             batch_size=opt.batchSize, 
-                                             shuffle=False, 
-                                             num_workers=opt.numThreads,
-                                             collate_fn=collate_fn)
+    dataset = SyntheticImagesDataset(real_list=dataset_params['real_images'], fake_list=dataset_params['fake_images'],
+                                     opt=opt, process_fn=processing)
 
-        metrics = validate(model, loader, device, dataset_length=dataset_length, find_threshold=True)
-        metrics['source'] = dataset_params['source'] if 'source' in dataset_params else 'unknown'
-        metrics['generative_model'] = dataset_params['generative_model'] if 'generative_model' in dataset_params else 'unknown'
-        metrics['family'] = dataset_params['family'] if 'family' in dataset_params else 'unknown'
+    source = dataset_params.get('source', 'N/A') or 'N/A'
+    generative_model = dataset_params.get('generative_model', 'N/A') or 'N/A'
+    dataset_length = len(dataset) if dataset is not None else 'N/A'
+    print(f'Source: {source:<20} Generative Model: {generative_model:<20} Dataset Length: {dataset_length:<15}')
 
-        all_metrics.append(metrics)
+    loader = torch.utils.data.DataLoader(dataset,
+                                         batch_size=opt.batchSize,
+                                         shuffle=False,
+                                         num_workers=opt.numThreads,
+                                         collate_fn=collate_fn)
 
-    output_folder = get_results_path(opt)
-    write_metrics(output_folder, all_metrics)
+    metrics = validate(model, loader, device, dataset_length=dataset_length, find_threshold=True)
+    metrics['source'] = dataset_params['source'] if 'source' in dataset_params else 'unknown'
+    metrics['generative_model'] = dataset_params['generative_model'] if 'generative_model' in dataset_params else 'unknown'
+    metrics['family'] = dataset_params['family'] if 'family' in dataset_params else 'unknown'
+
+    return metrics
 
 
 if __name__ == '__main__':
@@ -194,6 +228,8 @@ if __name__ == '__main__':
     opt, config_lists = parse_with_config(parser, lists={'datasets': DATASET_FIELDS}, replace_groups=[DATA_OPTIONS])
 
     datasets = build_datasets(opt, config_lists.get('datasets'))
+
+    check_results_folders(planned_results_paths(datasets, opt), opt.overwrite)
 
     model = get_model(opt)
 

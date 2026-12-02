@@ -217,12 +217,18 @@ Images are searched in all subfolders. Files ending in `.png`, `.jpg`, `.jpeg` o
 
 Before any model is loaded, the script prints how many real and fake images it found for each dataset, with notes about images it found but did not use (e.g. `using 100 of 1000 images, only those named 0_real`). It then stops with a list of every problem it found: missing folders, datasets without real or without fake images, images that count as both, and a real folder holding images named `1_fake` but none named `0_real` (or the reverse), which usually means the two folders were swapped.
 
+#### Where results are saved
+
+`evaluate.py` saves its results in `<resultFolder>/<dataset name>/<modelName>/<settings>/`, for example `results/wang2020/UnivFD/crop_224_resize_256/` (`benchmark.py` adds the `trainedOn` folder before the model name). The dataset name is the `source` (see below): `--source` if given, otherwise the folder's name for `--dataRoot` and `--dataPath`, otherwise `unnamed`. When one run covers several sources, such as a `datasets` list mixing `wang2020` and `my_data` entries, each source gets its own folder.
+
+Existing results are never deleted silently: if a folder the run would write already contains results, the script stops before loading the model and lists the folders. Use another `--resultFolder` or `--source`, or add `--overwrite` (or `overwrite: true` in a config file) to replace them. `benchmark.py` checks every folder of the whole run before it starts.
+
 #### Labels saved with the results
 
 Every result row is saved in `metrics.json` with three labels, used by the scripts in [scripts/](scripts/) to average and plot results:
 
 * `generative_model`: what made the fake images, e.g. *biggan*. With `--dataRoot`, the subfolder's name; otherwise set with `--generativeModel`.
-* `source`: the dataset the images come from, e.g. *wang2020*. With `--dataRoot`, it defaults to the folder's name, and `--source` replaces it. With `--dataPath` or `--realPath`/`--fakePath`, set it with `--source`. With a `datasets` list, `--source` instead runs only the entries with that source.
+* `source`: the dataset the images come from, e.g. *wang2020*, which also names the results folder. With `--dataRoot` or `--dataPath`, it defaults to the folder's name, and `--source` replaces it. With `--realPath`/`--fakePath`, set it with `--source`, otherwise it is *unnamed*. With a `datasets` list, each entry has its own, and `--source` instead runs only the entries with that source.
 * `family`: the type of generator, e.g. *gan* or *diffusion*, so results can be averaged per type. If it is not given (with `--family` or in a `datasets` entry), it is looked up by the generator's name in [configs/families.yaml](configs/families.yaml), which lists the generators of each family; generators not listed get *unknown*. Add your own generators there.
 
 ### Run a benchmark
@@ -233,7 +239,7 @@ Every result row is saved in `metrics.json` with three labels, used by the scrip
 python benchmark.py --config configs/benchmark.yaml
 ```
 
-The config file lists the datasets, the models with their pretrained weights, and the degradations to apply. Results are saved under `<resultFolder>/<trainedOn>/<modelName>/`, so different checkpoints of the same model are kept apart. Without a config file, the script uses the models listed in [models/models.py](models/models.py); give the data with `--dataRoot`, `--dataPath`, or `--realPath` and `--fakePath`, as described in [Input for evaluation](#input-for-evaluation).
+The config file lists the datasets, the models with their pretrained weights, and the degradations to apply. Results are saved under `<resultFolder>/<dataset name>/<trainedOn>/<modelName>/`, so different checkpoints of the same model are kept apart. Without a config file, the script uses the models listed in [models/models.py](models/models.py); give the data with `--dataRoot`, `--dataPath`, or `--realPath` and `--fakePath`, as described in [Input for evaluation](#input-for-evaluation).
 
 ### Use a configuration file
 

@@ -74,7 +74,8 @@ class EvalOptions():
         parser.add_argument('--modelName', type=str, default='UnivFD', help='One of CNNDetect, FreDetect, Fusing, GramNet, LGrad, UnivFD, RPTC, Rine, DIMD, NPR')    
         parser.add_argument('--ckpt', type=str, default='./weights/univfd/fc_weights.pth', help='Must match with the selected model')
 
-        parser.add_argument('--resultFolder', type=str, default='test_results', help='')
+        parser.add_argument('--resultFolder', type=str, default='test_results', help='results are saved in <resultFolder>/<dataset name>/<modelName>/<settings>/')
+        parser.add_argument('--overwrite', action='store_true', help='replace existing results; without it, the script stops if a result folder it would write already has results')
         
         parser.add_argument('--batchSize', type=int, default=64)
 

@@ -1,11 +1,10 @@
 import argparse
 import copy
-import os
 
 from models import get_model, VALID_MODELS
 from models.models import MODELS
 
-from evaluate import run_for_model
+from evaluate import run_for_model, planned_results_paths, check_results_folders
 from dataset.sources import build_datasets, DATASET_FIELDS, DATA_OPTIONS
 
 from options import EvalOptions
@@ -28,6 +27,25 @@ DEGRADATIONS = (
 # Fields of each entry in the 'models' and 'degradations' lists of a config file: (types, required fields)
 MODEL_FIELDS = (dict(modelName=str, ckpt=str, trainedOn=str), {'modelName', 'ckpt', 'trainedOn'})
 DEGRADATION_FIELDS = (dict(jpegQuality=int, gaussianSigma=int), set())
+
+
+def model_options(opt, model_params):
+    """
+    A copy of the options for one model: get_model() changes some options (e.g. LGrad sets cropSize=256),
+    so each model gets its own copy. Results go to one folder per training set, so checkpoints of the
+    same model don't overwrite each other's results.
+    """
+    model_opt = copy.copy(opt)
+    model_opt.modelName = model_params['modelName']
+    model_opt.ckpt = model_params['ckpt']
+    model_opt.trainedOn = model_params['trainedOn']
+    return model_opt
+
+
+def with_degradation(opt, degradation):
+    opt.jpegQuality = degradation.get('jpegQuality')
+    opt.gaussianSigma = degradation.get('gaussianSigma')
+    return opt
 
 
 if __name__ == '__main__':
@@ -57,20 +75,18 @@ if __name__ == '__main__':
 
     datasets = build_datasets(opt, config_lists.get('datasets'))
 
+    # Check every folder the whole run will write before loading any model, so a long run can't stop halfway
+    planned = [path for model_params in models for degradation in degradations
+               for path in planned_results_paths(datasets, with_degradation(model_options(opt, model_params), degradation))]
+    check_results_folders(planned, opt.overwrite)
+
     for model_params in models:
         set_random_seed()
 
-        # get_model() changes some options (e.g. LGrad sets cropSize=256), so each model gets its own copy
-        model_opt = copy.copy(opt)
-        model_opt.modelName = model_params['modelName']
-        model_opt.ckpt = model_params['ckpt']
-        # One folder per training set, so checkpoints of the same model don't overwrite each other's results
-        model_opt.resultFolder = os.path.join(opt.resultFolder, model_params['trainedOn'])
-
+        model_opt = model_options(opt, model_params)
         model = get_model(model_opt)
 
         for degradation in degradations:
-            model_opt.jpegQuality = degradation.get('jpegQuality')
-            model_opt.gaussianSigma = degradation.get('gaussianSigma')
+            with_degradation(model_opt, degradation)
             print('\tjpeg_quality: ', model_opt.jpegQuality, 'gaussian_sigma: ', model_opt.gaussianSigma)
             run_for_model(datasets=datasets, model=model, opt=model_opt)

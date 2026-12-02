@@ -10,7 +10,7 @@ regex
 opencv-python
 blobfile
 timm
-transformers<5
+transformers<4.50
 fairscale
 pyyaml
 git+https://github.com/openai/CLIP.git

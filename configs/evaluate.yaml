@@ -31,8 +31,11 @@ family: null
 modelName: UnivFD
 ckpt: ./weights/univfd/fc_weights.pth
 
-# Results go to <resultFolder>/<modelName>/<preprocessing settings>/
+# Results go to <resultFolder>/<dataset name>/<modelName>/<preprocessing settings>/
+# The dataset name is source, or else the folder's name for dataRoot and dataPath, or else 'unnamed'.
+# If that folder already has results the script stops before running; set overwrite: true to replace them.
 resultFolder: results
+overwrite: false
 
 # Resize images to loadSize x loadSize (null = no resizing), then crop the centre to cropSize.
 # CLIP-based models (UnivFD, Rine) need 224 input.

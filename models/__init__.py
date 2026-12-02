@@ -21,6 +21,9 @@ from utils.util import setup_device
 
 VALID_MODELS = ['CNNDetect', 'FreqDetect', 'Fusing', 'GramNet', 'LGrad', 'UnivFD', 'RPTC', 'Rine', 'DIMD', 'NPR', 'Dire', 'DeFake']
 
+# Models that always use this crop size, whatever --cropSize says (get_model() sets it)
+FIXED_CROP_SIZES = {'LGrad': 256}
+
 
 def get_model(opt):
     
@@ -43,7 +46,7 @@ def get_model(opt):
         model = GramNet()
     elif model_name == 'LGrad':
         opt.numThreads = int(0)
-        opt.cropSize = 256
+        opt.cropSize = FIXED_CROP_SIZES['LGrad']
         gen_model = build_model(gan_type='stylegan', 
                                 module='discriminator', 
                                 resolution=256, 
