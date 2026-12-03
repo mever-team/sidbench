@@ -58,7 +58,7 @@ models:
   - {modelName: Rine, trainedOn: progan, ckpt: ./weights/rine/model_1class_trainable.pth}
   - {modelName: Rine, trainedOn: latent_diffusion, ckpt: ./weights/rine/model_ldm_trainable.pth}
   - {modelName: NPR, trainedOn: progan, ckpt: ./weights/npr/NPR.pth}
-  - {modelName: RPTC, trainedOn: progan, ckpt: ./weights/rptc/RPTC.pth}
+  - {modelName: PatchCraft, trainedOn: progan, ckpt: ./weights/rptc/RPTC.pth}
   - {modelName: Fusing, trainedOn: progan, ckpt: ./weights/fusing/PSM.pth}
   - {modelName: GramNet, trainedOn: progan, ckpt: ./weights/gramnet/Gram.pth}
   - {modelName: Dire, trainedOn: adm, ckpt: ./weights/dire/lsun_adm.pth}

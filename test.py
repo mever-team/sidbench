@@ -4,7 +4,7 @@ from dataset.dataset import RecursiveImageDataset
 from dataset.process import processing
 from dataset import patch_collate
 
-from models import get_model
+from models import get_model, set_default_ckpt
 from options import TestOptions
 from options.config import parse_with_config
 import torch
@@ -20,6 +20,7 @@ if __name__ == '__main__':
     parser = TestOptions().initialize(parser)
 
     opt, _ = parse_with_config(parser)
+    set_default_ckpt(opt)
 
     print('model: ', opt.modelName)
     print('ckpt: ', opt.ckpt)

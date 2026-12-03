@@ -1,7 +1,12 @@
 import argparse
 import copy
+import datetime
 import os
 import json
+import shlex
+import sys
+
+import yaml
 from numpyencoder import NumpyEncoder
 
 from dataset.dataset import SyntheticImagesDataset
@@ -15,11 +20,11 @@ from tqdm import tqdm
 
 import numpy as np
 
-from models import get_model, FIXED_CROP_SIZES
+from models import get_model, set_default_ckpt, FIXED_CROP_SIZES
 from utils.evaluation_utils import calculate_performance_metrics
 
 from options import EvalOptions
-from options.config import parse_with_config
+from options.config import parse_with_config, user_options, print_options
 from utils.util import set_random_seed, setup_device
 
 from dataset.process import processing
@@ -183,7 +188,30 @@ def check_results_folders(paths, overwrite=False):
 
 
 
-def run_for_model(datasets, model, opt):
+def write_config(output_folder, options, opt, datasets):
+    """
+    Save how this result was made in config.yaml: the run's options (see user_options()), with this folder's
+    model, checkpoint and degradation, and its datasets. It is a config file that evaluate.py can run again.
+    """
+    config = {key: value for key, value in options.items() if key not in DATA_OPTIONS and key != 'overwrite'}
+    # benchmark.py sets these for each model and degradation, and get_model() may change cropSize
+    for key in ('modelName', 'ckpt', 'cropSize', 'jpegQuality', 'gaussianSigma'):
+        config[key] = getattr(opt, key)
+    config['datasets'] = [{field: os.path.abspath(entry[field]) if field in ('real_path', 'fake_path') else entry.get(field)
+                           for field in DATASET_FIELDS[0]} for entry in datasets]
+
+    header = [f'# Written by: python {shlex.join(sys.argv)}',
+              f'# on {datetime.datetime.now().isoformat(sep=" ", timespec="seconds")}']
+    if getattr(opt, 'trainedOn', None):
+        header.append(f'# trainedOn: {opt.trainedOn}')
+    header.append('# Run it again with: python evaluate.py --config <this file> --resultFolder <another folder>')
+
+    with open(os.path.join(output_folder, 'config.yaml'), 'w') as f:
+        f.write('\n'.join(header) + '\n' + yaml.safe_dump(config, sort_keys=False))
+
+
+def run_for_model(datasets, model, opt, options):
+    """options: the run's options from user_options(), saved with each result in config.yaml."""
     device = setup_device(opt.gpus)
 
     collate_fn = patch_collate if opt.modelName == 'Fusing' else None
@@ -191,7 +219,9 @@ def run_for_model(datasets, model, opt):
     # Each source (dataset) gets its own results folder
     for source, source_datasets in group_by_source(datasets).items():
         all_metrics = [evaluate_dataset(dataset_params, model, device, collate_fn, opt) for dataset_params in source_datasets]
-        write_metrics(get_results_path(opt, source), all_metrics)
+        output_folder = get_results_path(opt, source)
+        write_metrics(output_folder, all_metrics)
+        write_config(output_folder, options, opt, source_datasets)
 
 
 def evaluate_dataset(dataset_params, model, device, collate_fn, opt):
@@ -226,6 +256,10 @@ if __name__ == '__main__':
     parser = EvalOptions().initialize(parser)
 
     opt, config_lists = parse_with_config(parser, lists={'datasets': DATASET_FIELDS}, replace_groups=[DATA_OPTIONS])
+    set_default_ckpt(opt)
+
+    options = user_options(parser, opt)
+    print_options({**options, **config_lists})
 
     datasets = build_datasets(opt, config_lists.get('datasets'))
 
@@ -233,5 +267,5 @@ if __name__ == '__main__':
 
     model = get_model(opt)
 
-    run_for_model(datasets=datasets, model=model, opt=opt)
+    run_for_model(datasets=datasets, model=model, opt=opt, options=options)
 

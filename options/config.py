@@ -1,11 +1,23 @@
 import argparse
 import difflib
+import textwrap
 
 import yaml
 
 
 # Options that get_model() fills with loaded models at runtime, so they can't come from a config file
 RUNTIME_OPTIONS = {'LGradGenerativeModel', 'diffusion', 'diffusionModel', 'direArgs', 'defakeClipEncode', 'defakeBlip'}
+
+
+def user_options(parser, opt):
+    """The options a user can set (on the command line or in a config file), with their final values."""
+    return {action.dest: getattr(opt, action.dest) for action in parser._actions
+            if action.dest not in ('help', 'config') and action.dest not in RUNTIME_OPTIONS}
+
+
+def print_options(options):
+    """Print the final options (defaults < config file < command line), so the run's log shows them."""
+    print('Options:\n' + textwrap.indent(yaml.safe_dump(options, sort_keys=False), '  '))
 
 
 def convert_value(action, value):

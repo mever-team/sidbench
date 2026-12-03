@@ -84,10 +84,10 @@ The models supported by this framework are listed in the table above. When selec
 VALID_MODELS = ['CNNDetect', 'FreqDetect', 'Fusing', 'GramNet', 'LGrad', 'UnivFD', 'PatchCraft', 'Rine', 'DIMD', 'NPR', 'Dire', 'DeFake']
 ```
 
-You need also to define the path to the pretrained weights with the `--cptk` flag. Ensure you replace `<path_to_pretrained_weights>` with the actual file path to your pretrained model weights.
+You need also to define the path to the pretrained weights with the `--ckpt` flag. Ensure you replace `<path_to_pretrained_weights>` with the actual file path to your pretrained model weights.
 
 ```bash
-python test.py --dataPath <root_path_to_images> --modelName=CNNDetect --cptk <path_to_pretrained_weights>
+python test.py --dataPath <root_path_to_images> --modelName=CNNDetect --ckpt <path_to_pretrained_weights>
 
 ```
 
@@ -150,26 +150,26 @@ python test.py --dataPath <root_path_to_images> --predictionsFile <path_to_outpu
 
 #### Additional parameters for input preprocessing
 
-To resize images, use the `--resizeSize` flag followed by the desired dimension. f no resize size is specified, the default behavior is to apply no resizing. For example, to resize images to 256x256 pixels, you would use:
+To resize images, use the `--loadSize` flag followed by the desired dimension. If no resize size is specified, the default behavior is to apply no resizing. For example, to resize images to 256x256 pixels, you would use:
 ```bash
---resizeSize=256
+--loadSize=256
 ```
 
 > **Important Note on Resizing**: The impact of resizing on the results cannot be overstated. For certain models, resizing can significantly improve outcomes, while for others, it may detract from performance. This effect is closely tied to the original resolution of the input images. Specifically, in the case of high-resolution images, resizing becomes a crucial factor to consider. For a deeper insight into how resizing affects model performance, please refer to the Evaluation Section.
 
-To crop images, utilize the `--cropSize` flag similarly. The default crop size is set to 256 pixels, meaning if no crop size is specified, images will be cropped to 256x256 pixels by default. For example, to crop images to 256x256 pixels, the correct flag is:
+To crop images, utilize the `--cropSize` flag similarly. The default crop size is set to 224 pixels, meaning if no crop size is specified, images will be cropped to 224x224 pixels by default. For example, to crop images to 256x256 pixels, the correct flag is:
 ```bash
 --cropSize=256
 ```
 
-> :warning: **Important Note:** For models such as `UnivFD` and `Rine`, which are based on [CLIP](https://openai.com/research/clip), the input size must be set to 224x224 pixels due to CLIP's specific input size requirements. Therefore, use `--resizeSize=224` for these models. 
+> :warning: **Important Note:** For models such as `UnivFD` and `Rine`, which are based on [CLIP](https://openai.com/research/clip), the input size must be set to 224x224 pixels due to CLIP's specific input size requirements. Therefore, use `--loadSize=224` for these models. 
 
 ### Evaluate on a dataset
 
 You can run evaluations and save the results by executing the following command:
 
 ```bash
-python validate.py --modelName=UnivFD --ckpt=./weights/univfd/fc_weights.pth --resultFolder=results/
+python evaluate.py --modelName=UnivFD --ckpt=./weights/univfd/fc_weights.pth --resultFolder=results/
 ```
 
 This command uses the `UnivFD` model with its corresponding pretrained weights located at `./weights/univfd/fc_weights.pth`, and saves the results in the `results/` folder.
@@ -222,6 +222,8 @@ Before any model is loaded, the script prints how many real and fake images it f
 `evaluate.py` saves its results in `<resultFolder>/<dataset name>/<modelName>/<settings>/`, for example `results/wang2020/UnivFD/crop_224_resize_256/` (`benchmark.py` adds the `trainedOn` folder before the model name). The dataset name is the `source` (see below): `--source` if given, otherwise the folder's name for `--dataRoot` and `--dataPath`, otherwise `unnamed`. When one run covers several sources, such as a `datasets` list mixing `wang2020` and `my_data` entries, each source gets its own folder.
 
 Existing results are never deleted silently: if a folder the run would write already contains results, the script stops before loading the model and lists the folders. Use another `--resultFolder` or `--source`, or add `--overwrite` (or `overwrite: true` in a config file) to replace them. `benchmark.py` checks every folder of the whole run before it starts.
+
+Both scripts print all their options when they start, so a saved log shows how the run was made. Each results folder also gets a `config.yaml` with the options of that result: the model, checkpoint, preprocessing, degradation and datasets. It is a config file, so `python evaluate.py --config <results folder>/config.yaml --resultFolder <another folder>` runs the same evaluation again.
 
 #### Labels saved with the results
 

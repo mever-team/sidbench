@@ -8,7 +8,7 @@ from evaluate import run_for_model, planned_results_paths, check_results_folders
 from dataset.sources import build_datasets, DATASET_FIELDS, DATA_OPTIONS
 
 from options import EvalOptions
-from options.config import parse_with_config
+from options.config import parse_with_config, user_options, print_options
 from utils.util import set_random_seed
 
 SEED = 0
@@ -73,6 +73,12 @@ if __name__ == '__main__':
             parser.error(f'two models have modelName={key[0]} and trainedOn={key[1]}; their results would overwrite each other')
         seen.add(key)
 
+    # modelName, ckpt, jpegQuality and gaussianSigma come from the models and degradations lists, so show those instead
+    options = user_options(parser, opt)
+    print_options({**{key: value for key, value in options.items()
+                      if key not in ('modelName', 'ckpt', 'jpegQuality', 'gaussianSigma')},
+                   **config_lists, 'models': models, 'degradations': degradations})
+
     datasets = build_datasets(opt, config_lists.get('datasets'))
 
     # Check every folder the whole run will write before loading any model, so a long run can't stop halfway
@@ -89,4 +95,4 @@ if __name__ == '__main__':
         for degradation in degradations:
             with_degradation(model_opt, degradation)
             print('\tjpeg_quality: ', model_opt.jpegQuality, 'gaussian_sigma: ', model_opt.gaussianSigma)
-            run_for_model(datasets=datasets, model=model, opt=model_opt)
+            run_for_model(datasets=datasets, model=model, opt=model_opt, options=options)

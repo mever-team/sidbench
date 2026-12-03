@@ -12,8 +12,8 @@ class TestOptions():
     def initialize(self, parser):
 
         parser.add_argument('--dataPath', type=str, default=None, help='dir name of data')
-        parser.add_argument('--modelName', type=str, default='UnivFD', help='One of CNNDetect, FreqDetect, Fusing, GramNet, LGrad, UnivFD, RPTC, Rine, DIMD, NPR, Dire')    
-        parser.add_argument('--ckpt', type=str, default='./weights/univfd/fc_weights.pth', help='Must match with the selected model')
+        parser.add_argument('--modelName', type=str, default='UnivFD', help='One of CNNDetect, FreqDetect, Fusing, GramNet, LGrad, UnivFD, PatchCraft, Rine, DIMD, NPR, Dire, DeFake')
+        parser.add_argument('--ckpt', type=str, default=None, help="pretrained weights, must match --modelName")
 
         parser.add_argument('--predictionsFile', type=str, default='predictions.csv', help='file to save predictions')
 
@@ -28,7 +28,7 @@ class TestOptions():
         
         # additional parameters
 
-        # RPTC
+        # PatchCraft (RPTC)
         parser.add_argument('--patchNum', type=int, default=3)
         
         # FreqDetect
@@ -71,8 +71,8 @@ class EvalOptions():
         parser.add_argument('--family',  default=None, help='type of generator, e.g. gan or diffusion, saved with the results; looked up in configs/families.yaml when not given')
         parser.add_argument('--maxSample', type=int, default=None, help='only check this number of images for both fake/real')
 
-        parser.add_argument('--modelName', type=str, default='UnivFD', help='One of CNNDetect, FreDetect, Fusing, GramNet, LGrad, UnivFD, RPTC, Rine, DIMD, NPR')    
-        parser.add_argument('--ckpt', type=str, default='./weights/univfd/fc_weights.pth', help='Must match with the selected model')
+        parser.add_argument('--modelName', type=str, default='UnivFD', help='One of CNNDetect, FreqDetect, Fusing, GramNet, LGrad, UnivFD, PatchCraft, Rine, DIMD, NPR, Dire, DeFake')
+        parser.add_argument('--ckpt', type=str, default=None, help="pretrained weights, must match --modelName")
 
         parser.add_argument('--resultFolder', type=str, default='test_results', help='results are saved in <resultFolder>/<dataset name>/<modelName>/<settings>/')
         parser.add_argument('--overwrite', action='store_true', help='replace existing results; without it, the script stops if a result folder it would write already has results')
@@ -94,7 +94,7 @@ class EvalOptions():
 
         # additional parameters
 
-        # RPTC
+        # PatchCraft (RPTC)
         parser.add_argument('--patchNum', type=int, default=3)
         
         # FreqDetect

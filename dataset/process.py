@@ -337,7 +337,7 @@ def processing(img, opt, label, image_path):
     if opt.modelName == 'UnivFD':
         return clip_processing(img, opt), label, image_path
     
-    if opt.modelName == 'RPTC':
+    if opt.modelName == 'PatchCraft':
         return rptc_processing(img, opt), label, image_path
     
     if opt.modelName == 'DIMD':

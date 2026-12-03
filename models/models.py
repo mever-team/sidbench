@@ -53,7 +53,7 @@ MODELS = [
         "ckpt": "./weights/npr/NPR.pth"
     },
     {
-        "modelName": "RPTC",
+        "modelName": "PatchCraft",
         "trainedOn": "progan",
         "ckpt": "./weights/rptc/RPTC.pth"
     },
