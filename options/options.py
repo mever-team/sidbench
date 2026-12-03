@@ -12,8 +12,8 @@ class TestOptions():
     def initialize(self, parser):
 
         parser.add_argument('--dataPath', type=str, default=None, help='dir name of data')
-        parser.add_argument('--modelName', type=str, default='UnivFD', help='One of CNNDetect, FreqDetect, Fusing, GramNet, LGrad, UnivFD, RPTC, Rine, DIMD, NPR, Dire')    
-        parser.add_argument('--ckpt', type=str, default='./weights/univfd/fc_weights.pth', help='Must match with the selected model')
+        parser.add_argument('--modelName', type=str, default='UnivFD', help='One of CNNDetect, FreqDetect, Fusing, GramNet, LGrad, UnivFD, PatchCraft, Rine, DIMD, NPR, Dire, DeFake')
+        parser.add_argument('--ckpt', type=str, default=None, help="pretrained weights, must match --modelName")
 
         parser.add_argument('--predictionsFile', type=str, default='predictions.csv', help='file to save predictions')
 
@@ -28,7 +28,7 @@ class TestOptions():
         
         # additional parameters
 
-        # RPTC
+        # PatchCraft (RPTC)
         parser.add_argument('--patchNum', type=int, default=3)
         
         # FreqDetect
@@ -62,18 +62,20 @@ class EvalOptions():
         self.initialized = False
 
     def initialize(self, parser):
-        parser.add_argument('--realPath', type=str, default=None, help='dir name of reals')
-        parser.add_argument('--fakePath', type=str, default=None, help='dir name of fakes')
-        parser.add_argument('--dataPath', type=str, default=None, help='dir name of all data')
-        parser.add_argument('--source',  default=None, help='wang2020, ojha2023, synthbuster')
-        parser.add_argument('--generativeModel',  default=None)
-        parser.add_argument('--family',  default=None, help='family of generative model: gan, deepfake, perceptual_loss, low_level_vision, diffusion')
+        parser.add_argument('--dataRoot', type=str, default=None, help='folder with one subfolder per generator, each containing 0_real and 1_fake folders; each generator is scored separately')
+        parser.add_argument('--dataPath', type=str, default=None, help='folder containing 0_real and 1_fake folders (can be nested), scored as one dataset')
+        parser.add_argument('--realPath', type=str, default=None, help='folder of real images, used with --fakePath; any folder and file names')
+        parser.add_argument('--fakePath', type=str, default=None, help='folder of fake images, used with --realPath; any folder and file names')
+        parser.add_argument('--source',  default=None, help="name of the dataset, saved with the results, e.g. wang2020. With --dataRoot it replaces the folder's name; with a 'datasets' list in a config file it runs only the entries with this source")
+        parser.add_argument('--generativeModel',  default=None, help='name of the generator of the fake images, saved with the results (for --dataPath and --realPath/--fakePath)')
+        parser.add_argument('--family',  default=None, help='type of generator, e.g. gan or diffusion, saved with the results; looked up in configs/families.yaml when not given')
         parser.add_argument('--maxSample', type=int, default=None, help='only check this number of images for both fake/real')
 
-        parser.add_argument('--modelName', type=str, default='UnivFD', help='One of CNNDetect, FreDetect, Fusing, GramNet, LGrad, UnivFD, RPTC, Rine, DIMD, NPR')    
-        parser.add_argument('--ckpt', type=str, default='./weights/univfd/fc_weights.pth', help='Must match with the selected model')
+        parser.add_argument('--modelName', type=str, default='UnivFD', help='One of CNNDetect, FreqDetect, Fusing, GramNet, LGrad, UnivFD, PatchCraft, Rine, DIMD, NPR, Dire, DeFake')
+        parser.add_argument('--ckpt', type=str, default=None, help="pretrained weights, must match --modelName")
 
-        parser.add_argument('--resultFolder', type=str, default='test_results', help='')
+        parser.add_argument('--resultFolder', type=str, default='test_results', help='results are saved in <resultFolder>/<dataset name>/<modelName>/<settings>/')
+        parser.add_argument('--overwrite', action='store_true', help='replace existing results; without it, the script stops if a result folder it would write already has results')
         
         parser.add_argument('--batchSize', type=int, default=64)
 
@@ -92,7 +94,7 @@ class EvalOptions():
 
         # additional parameters
 
-        # RPTC
+        # PatchCraft (RPTC)
         parser.add_argument('--patchNum', type=int, default=3)
         
         # FreqDetect

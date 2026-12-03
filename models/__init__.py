@@ -19,14 +19,39 @@ from preprocessing.lgrad.models import build_model
 from utils.util import setup_device
 
 
-VALID_MODELS = ['CNNDetect', 'FreqDetect', 'Fusing', 'GramNet', 'LGrad', 'UnivFD', 'RPTC', 'Rine', 'DIMD', 'NPR', 'Dire', 'DeFake']
+VALID_MODELS = ['CNNDetect', 'FreqDetect', 'Fusing', 'GramNet', 'LGrad', 'UnivFD', 'PatchCraft', 'Rine', 'DIMD', 'NPR', 'Dire', 'DeFake']
+
+# Checkpoint of each model used when --ckpt is not given (the ones of models/models.py)
+DEFAULT_CKPTS = {
+    'CNNDetect': './weights/cnndetect/blur_jpg_prob0.5.pth',
+    'FreqDetect': './weights/freqdetect/DCTAnalysis.pth',
+    'Fusing': './weights/fusing/PSM.pth',
+    'GramNet': './weights/gramnet/Gram.pth',
+    'LGrad': './weights/lgrad/LGrad.pth',
+    'UnivFD': './weights/univfd/fc_weights.pth',
+    'PatchCraft': './weights/rptc/RPTC.pth',
+    'Rine': './weights/rine/model_1class_trainable.pth',
+    'DIMD': './weights/dimd/corvi22_latent_model.pth',
+    'NPR': './weights/npr/NPR.pth',
+    'Dire': './weights/dire/lsun_adm.pth',
+    'DeFake': './weights/defake/clip_linear.pth',
+}
+
+# Models that always use this crop size, whatever --cropSize says (get_model() sets it)
+FIXED_CROP_SIZES = {'LGrad': 256}
+
+
+def set_default_ckpt(opt):
+    """Without --ckpt, use the model's checkpoint from DEFAULT_CKPTS."""
+    if opt.ckpt is None:
+        opt.ckpt = DEFAULT_CKPTS.get(opt.modelName)
 
 
 def get_model(opt):
-    
+
     model_name = opt.modelName
-    assert model_name in VALID_MODELS
-    
+    assert model_name in VALID_MODELS, f"unknown modelName '{model_name}'. Valid models: {', '.join(VALID_MODELS)}"
+
     device = setup_device(opt.gpus)
     print('Model: ', opt.modelName)
     print("Device: ", device)
@@ -43,7 +68,7 @@ def get_model(opt):
         model = GramNet()
     elif model_name == 'LGrad':
         opt.numThreads = int(0)
-        opt.cropSize = 256
+        opt.cropSize = FIXED_CROP_SIZES['LGrad']
         gen_model = build_model(gan_type='stylegan', 
                                 module='discriminator', 
                                 resolution=256, 
@@ -55,7 +80,7 @@ def get_model(opt):
         model = LGrad()
     elif model_name == 'UnivFD':
         model = UnivFD()
-    elif model_name == 'RPTC':
+    elif model_name == 'PatchCraft':
         model = RPTCNet()
     elif model_name == 'DIMD':
         model = DIMD()

@@ -53,7 +53,7 @@ MODELS = [
         "ckpt": "./weights/npr/NPR.pth"
     },
     {
-        "modelName": "RPTC",
+        "modelName": "PatchCraft",
         "trainedOn": "progan",
         "ckpt": "./weights/rptc/RPTC.pth"
     },
@@ -69,8 +69,8 @@ MODELS = [
     },
         {
         "modelName": "Dire",
-        "trainedOn": "progan",
-        "ckpt": "./weights/gramnet/Gram.pth"
+        "trainedOn": "adm",
+        "ckpt": "./weights/dire/lsun_adm.pth"
     }
 ]
 
