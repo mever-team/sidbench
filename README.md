@@ -279,6 +279,30 @@ datasets:
 
 `real_path` and `fake_path` are required and follow the same rules as `--realPath` and `--fakePath`. `family` is looked up in [configs/families.yaml](configs/families.yaml) when not given.
 
+## Datasets
+
+Each dataset below has a ready config file in [configs/datasets/](configs/datasets/) with its paths and labels, so after downloading it you can evaluate a model or run the whole benchmark on it with one command. The config files expect the datasets in a `datasets` folder next to the `sidbench` folder; if you keep them somewhere else, change the paths in the config file.
+
+### GenBuster-Bench++
+
+1,000 real and 1,000 fake images (1024x1024 JPEG) from 7 recent generators, including FLUX and GPT-4o ([paper](https://arxiv.org/abs/2507.14632), MIT licence). The file names don't say which generator made each fake, so the dataset is scored as a whole. The download also contains videos, which SIDBench doesn't use.
+
+Download it from the `sidbench` folder (the `hf` tool comes with the requirements):
+
+```bash
+mkdir -p ../datasets/GenBuster-Bench-plusplus
+hf download l8cv/GenBuster-Bench-plusplus --repo-type dataset --local-dir ../datasets/GenBuster-Bench-plusplus
+cd ../datasets/GenBuster-Bench-plusplus && unzip GenBuster-Bench-plusplus.zip && cd -
+```
+
+Then run:
+
+```bash
+python evaluate.py --config configs/datasets/genbuster.yaml                 # UnivFD, the default model
+python evaluate.py --config configs/datasets/genbuster.yaml --modelName Rine    # another model, with its default weights
+python benchmark.py --config configs/datasets/genbuster.yaml                # every model in models/models.py
+```
+
 # Citation 
 
 If you use our framework in your research, please cite our paper:

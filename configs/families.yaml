@@ -46,3 +46,6 @@ diffusion:
   - stable-diffusion-xl
   - midjourney-v5
   - firefly
+
+mixed:                     # datasets whose fake images come from several generators, without saying which made which
+  - genbuster             # GenBuster-Bench++: 7 image generators, including FLUX and GPT-4o
