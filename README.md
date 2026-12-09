@@ -303,6 +303,31 @@ python evaluate.py --config configs/datasets/genbuster.yaml --modelName Rine    
 python benchmark.py --config configs/datasets/genbuster.yaml                # every model in models/models.py
 ```
 
+### MIRAGE
+
+1,391 real and 10,682 fake JPEG images in 10 subsets ([paper](https://arxiv.org/abs/2508.13223), CC BY-NC 4.0 licence, non-commercial use only). IID and OOD-R hold real and fake images collected from the internet and checked by human experts. The other 8 subsets hold only fake images, each made a different way: text-to-image, realistic people, people in a given pose, inpainting, instruction-based editing, background change, face swap and (probably) virtual try-on. As in the paper, these are scored against the OOD-R real images. Each subset gets its own row in the results.
+
+The download is a set of parquet files (tables that hold the images), so it needs one extra step that unpacks them into folders of `.jpg` files. The images are written exactly as stored, without being compressed again. From the `sidbench` folder:
+
+```bash
+mkdir -p ../datasets/MIRAGE
+hf download MIRAGE-GROUP/MIRAGE --repo-type dataset --local-dir ../datasets/MIRAGE
+python scripts/prepare_mirage.py ../datasets/MIRAGE        # writes ../datasets/MIRAGE/images/<subset>/0_real and 1_fake
+```
+
+After this the parquet files in `../datasets/MIRAGE/data` are no longer needed. Then run:
+
+```bash
+python evaluate.py --config configs/datasets/mirage.yaml
+python benchmark.py --config configs/datasets/mirage.yaml
+```
+
+**Note on the real images, which affects how to read the results.** Only IID and OOD-R come with real images of their own. The other 8 subsets are all scored against the same 593 real images from OOD-R. This has three effects:
+
+- **The 9 rows that use OOD-R are not independent.** They share the same real images, so the detector makes the same mistakes on the real side in all of them, and only the fake images differ. If a detector happens to handle those 593 photos badly, all 9 rows go down together. Differences between these rows come only from the fake images, and averaging them counts the same real images 9 times. For the same reason, the summary table at the start of a run shows 6,135 real images: the 593 OOD-R images are counted once for each row that uses them.
+- **The share of fake images is very different from row to row.** It goes from 27% (fs: 593 real, 218 fake) to 85% (t2i: 593 real, 3,391 fake). AP depends on this share: a detector that just guesses gets an AP of about the share of fake images. So with the same detector, t2i can show an AP near 90 and fs near 50 even when the detector separates real from fake equally well in both.
+- **Use ROC AUC to compare subsets.** It doesn't depend on the share of fake images: 50 always means guessing. It's saved as `roc_auc` in each results folder's `metrics.json`, next to `r_acc` and `f_acc` (the share of real and of fake images classified correctly at the 0.5 threshold), which show whether a detector misses fakes or flags real images. Use AP only to compare detectors on the same subset.
+
 # Citation 
 
 If you use our framework in your research, please cite our paper:

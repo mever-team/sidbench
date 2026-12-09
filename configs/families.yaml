@@ -46,6 +46,18 @@ diffusion:
   - stable-diffusion-xl
   - midjourney-v5
   - firefly
+  - mirage_t2i            # MIRAGE subsets made entirely by diffusion models
+  - mirage_rmg
+  - mirage_pcrmg
+
+edited:                    # real photos with part of the image changed by a generator
+  - mirage_ip_op          # inpainting / outpainting
+  - mirage_ie             # editing from text instructions
+  - mirage_cb             # background change
+  - mirage_fs             # face swap
+  - mirage_tr             # probably virtual try-on
 
 mixed:                     # datasets whose fake images come from several generators, without saying which made which
   - genbuster             # GenBuster-Bench++: 7 image generators, including FLUX and GPT-4o
+  - mirage_iid            # MIRAGE images collected from the internet, made in unknown ways
+  - mirage_ood_r
