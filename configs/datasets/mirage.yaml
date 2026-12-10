@@ -1,0 +1,64 @@
+# MIRAGE: AI-generated image detection in the wild (AAAI 2026)
+#
+#   Paper:    https://arxiv.org/abs/2508.13223
+#   Download: https://huggingface.co/datasets/MIRAGE-GROUP/MIRAGE (CC BY-NC 4.0, no login needed)
+#
+# 1,391 real and 10,682 fake JPEG images in 10 subsets. IID and OOD-R hold both real and fake images
+# collected from the internet and checked by human experts. The other 8 subsets hold only fake images,
+# each made a different way (text-to-image, inpainting, face swap, ...), so they are scored against the
+# OOD-R real images, which come from the same source, as in the paper.
+#
+# The download is a set of parquet files. Unpack them into folders once, then run (the README has the commands):
+#
+#   python scripts/prepare_mirage.py ../datasets/MIRAGE
+#   python evaluate.py --config configs/datasets/mirage.yaml
+#   python benchmark.py --config configs/datasets/mirage.yaml
+#
+# The subsets have different numbers of real and fake images (e.g. 593 real vs 3,391 fake for t2i), and AP
+# depends on that ratio: a detector that guesses scores about the share of fake images. To compare subsets,
+# also look at roc_auc in metrics.json, which doesn't depend on the ratio.
+#
+# Each subset gets its own row in the results, under <resultFolder>/mirage/...
+# If you keep the dataset somewhere else, change the paths below.
+
+datasets:
+  - real_path: ../datasets/MIRAGE/images/iid/0_real
+    fake_path: ../datasets/MIRAGE/images/iid/1_fake
+    source: mirage
+    generative_model: mirage_iid          # in-distribution test set
+  - real_path: ../datasets/MIRAGE/images/ood_r/0_real
+    fake_path: ../datasets/MIRAGE/images/ood_r/1_fake
+    source: mirage
+    generative_model: mirage_ood_r        # out-of-distribution images from an unseen source
+  - real_path: ../datasets/MIRAGE/images/ood_r/0_real
+    fake_path: ../datasets/MIRAGE/images/t2i/1_fake
+    source: mirage
+    generative_model: mirage_t2i          # text-to-image (CogView4, HiDream, Wan2.1, ...)
+  - real_path: ../datasets/MIRAGE/images/ood_r/0_real
+    fake_path: ../datasets/MIRAGE/images/rmg/1_fake
+    source: mirage
+    generative_model: mirage_rmg          # realistic people (FLUX, SD 3.5, SDXL with LoRAs)
+  - real_path: ../datasets/MIRAGE/images/ood_r/0_real
+    fake_path: ../datasets/MIRAGE/images/pcrmg/1_fake
+    source: mirage
+    generative_model: mirage_pcrmg        # realistic people copying a given pose
+  - real_path: ../datasets/MIRAGE/images/ood_r/0_real
+    fake_path: ../datasets/MIRAGE/images/ip_op/1_fake
+    source: mirage
+    generative_model: mirage_ip_op        # inpainting / outpainting of real photos
+  - real_path: ../datasets/MIRAGE/images/ood_r/0_real
+    fake_path: ../datasets/MIRAGE/images/ie/1_fake
+    source: mirage
+    generative_model: mirage_ie           # editing from text instructions (FLUX Kontext, InstructPix2Pix, ...)
+  - real_path: ../datasets/MIRAGE/images/ood_r/0_real
+    fake_path: ../datasets/MIRAGE/images/cb/1_fake
+    source: mirage
+    generative_model: mirage_cb           # background changed
+  - real_path: ../datasets/MIRAGE/images/ood_r/0_real
+    fake_path: ../datasets/MIRAGE/images/fs/1_fake
+    source: mirage
+    generative_model: mirage_fs           # face swap
+  - real_path: ../datasets/MIRAGE/images/ood_r/0_real
+    fake_path: ../datasets/MIRAGE/images/tr/1_fake
+    source: mirage
+    generative_model: mirage_tr           # 'TR' in the download, probably virtual try-on (clothes swapped)

@@ -13,4 +13,5 @@ timm
 transformers<4.50
 fairscale
 pyyaml
+pyarrow
 git+https://github.com/openai/CLIP.git

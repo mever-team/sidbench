@@ -1,0 +1,24 @@
+# GenBuster-Bench++, image part
+#
+#   Paper:    https://arxiv.org/abs/2507.14632
+#   Download: https://huggingface.co/datasets/l8cv/GenBuster-Bench-plusplus (MIT licence, no login needed)
+#
+# 1,000 real and 1,000 fake images, all 1024x1024 JPEG. The fakes come from 7 recent image generators
+# (including FLUX and GPT-4o), and each one was kept only if it fooled at least 3 of 5 human experts.
+# The real images come from the OpenVid-1M HD video dataset. The file names don't say which generator
+# made each fake, so the dataset is scored as a whole, not per generator.
+#
+# Download it into a datasets folder next to the sidbench folder (the README has the commands), then:
+#
+#   python evaluate.py --config configs/datasets/genbuster.yaml
+#   python benchmark.py --config configs/datasets/genbuster.yaml
+#
+# Other options can be added on the command line, e.g. --modelName Rine (--ckpt is only needed for other weights)
+# If you keep the dataset somewhere else, change the two paths below.
+
+realPath: ../datasets/GenBuster-Bench-plusplus/image/real
+fakePath: ../datasets/GenBuster-Bench-plusplus/image/fake
+
+# Labels saved with the results. The results go to <resultFolder>/genbuster/...
+source: genbuster
+generativeModel: genbuster      # the generators aren't named per image; family 'mixed' in configs/families.yaml

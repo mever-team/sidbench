@@ -279,6 +279,111 @@ datasets:
 
 `real_path` and `fake_path` are required and follow the same rules as `--realPath` and `--fakePath`. `family` is looked up in [configs/families.yaml](configs/families.yaml) when not given.
 
+## Datasets
+
+Each dataset below has a ready config file in [configs/datasets/](configs/datasets/) with its paths and labels, so after downloading it you can evaluate a model or run the whole benchmark on it with one command. The config files expect the datasets in a `datasets` folder next to the `sidbench` folder; if you keep them somewhere else, change the paths in the config file.
+
+### GenBuster-Bench++
+
+1,000 real and 1,000 fake images (1024x1024 JPEG) from 7 recent generators, including FLUX and GPT-4o ([paper](https://arxiv.org/abs/2507.14632), MIT licence). The file names don't say which generator made each fake, so the dataset is scored as a whole. The download also contains videos, which SIDBench doesn't use.
+
+Download it from the `sidbench` folder (the `hf` tool comes with the requirements):
+
+```bash
+mkdir -p ../datasets/GenBuster-Bench-plusplus
+hf download l8cv/GenBuster-Bench-plusplus --repo-type dataset --local-dir ../datasets/GenBuster-Bench-plusplus
+cd ../datasets/GenBuster-Bench-plusplus && unzip GenBuster-Bench-plusplus.zip && cd -
+```
+
+Then run:
+
+```bash
+python evaluate.py --config configs/datasets/genbuster.yaml                 # UnivFD, the default model
+python evaluate.py --config configs/datasets/genbuster.yaml --modelName Rine    # another model, with its default weights
+python benchmark.py --config configs/datasets/genbuster.yaml                # every model in models/models.py
+```
+
+### MIRAGE
+
+1,391 real and 10,682 fake JPEG images in 10 subsets ([paper](https://arxiv.org/abs/2508.13223), CC BY-NC 4.0 licence, non-commercial use only). IID and OOD-R hold real and fake images collected from the internet and checked by human experts. The other 8 subsets hold only fake images, each made a different way: text-to-image, realistic people, people in a given pose, inpainting, instruction-based editing, background change, face swap and (probably) virtual try-on. As in the paper, these are scored against the OOD-R real images. Each subset gets its own row in the results.
+
+The download is a set of parquet files (tables that hold the images), so it needs one extra step that unpacks them into folders of `.jpg` files. The images are written exactly as stored, without being compressed again. From the `sidbench` folder:
+
+```bash
+mkdir -p ../datasets/MIRAGE
+hf download MIRAGE-GROUP/MIRAGE --repo-type dataset --local-dir ../datasets/MIRAGE
+python scripts/prepare_mirage.py ../datasets/MIRAGE        # writes ../datasets/MIRAGE/images/<subset>/0_real and 1_fake
+```
+
+After this the parquet files in `../datasets/MIRAGE/data` are no longer needed. Then run:
+
+```bash
+python evaluate.py --config configs/datasets/mirage.yaml
+python benchmark.py --config configs/datasets/mirage.yaml
+```
+
+**Note on the real images, which affects how to read the results.** Only IID and OOD-R come with real images of their own. The other 8 subsets are all scored against the same 593 real images from OOD-R. This has three effects:
+
+- **The 9 rows that use OOD-R are not independent.** They share the same real images, so the detector makes the same mistakes on the real side in all of them, and only the fake images differ. If a detector happens to handle those 593 photos badly, all 9 rows go down together. Differences between these rows come only from the fake images, and averaging them counts the same real images 9 times. For the same reason, the summary table at the start of a run shows 6,135 real images: the 593 OOD-R images are counted once for each row that uses them.
+- **The share of fake images is very different from row to row.** It goes from 27% (fs: 593 real, 218 fake) to 85% (t2i: 593 real, 3,391 fake). AP depends on this share: a detector that just guesses gets an AP of about the share of fake images. So with the same detector, t2i can show an AP near 90 and fs near 50 even when the detector separates real from fake equally well in both.
+- **Use ROC AUC to compare subsets.** It doesn't depend on the share of fake images: 50 always means guessing. It's saved as `roc_auc` in each results folder's `metrics.json`, next to `r_acc` and `f_acc` (the share of real and of fake images classified correctly at the 0.5 threshold), which show whether a detector misses fakes or flags real images. Use AP only to compare detectors on the same subset.
+
+### RealChain
+
+7,000 real photos (from MS-COCO, OpenImages, Unsplash and ImageNet) and 7,000 fake images ([paper](https://arxiv.org/abs/2512.20937)): 1,000 from each of 6 text-to-image generators (Flux1, Hunyuan3, NanoBanana, QwenImage, SDv3.5 and Seedream4), all made from the same prompts, and 1,000 real photos edited or restyled with Seedream4 (i2i). All images, real and fake, are JPEGs saved at the same quality (about 60), and many have been cropped or resized, so a detector can't tell them apart by compression alone. The download has no licence; check with the authors before using it beyond research.
+
+The download is a tar file of real images and one zip per generator, with no folders inside the zips, so unpack each into its own folder. From the `sidbench` folder:
+
+```bash
+mkdir -p ../datasets/RealChain
+hf download handsomerich/RealChain --repo-type dataset --local-dir ../datasets/RealChain
+cd ../datasets/RealChain
+tar -xf Real.tar                                                      # real images, into Real/
+mkdir -p fake
+for z in *.zip; do unzip -q -n "$z" -d "fake/${z%.zip}"; done        # fake images, into fake/<generator>/
+cd -
+```
+
+Then run:
+
+```bash
+python evaluate.py --config configs/datasets/realchain.yaml
+python benchmark.py --config configs/datasets/realchain.yaml
+```
+
+This scores the whole dataset as one row, all real images against all fake images, as in the paper.
+
+To get one row per generator, use `configs/datasets/realchain_by_generator.yaml` instead. Each row then scores one generator's 1,000 fake images against all 7,000 real images, which has three consequences:
+
+- **It is slower.** The real images are scored again for every row, so a run takes about 5 times longer.
+- **AP is not a good measure here.** Only 12.5% of each row's images are fake, and a detector that just guesses gets an AP of about 12.5, so AP stays low even for good detectors. Compare the rows with `roc_auc` in `metrics.json`, where 50 always means guessing.
+- **The rows are not independent.** They all share the same real images, so any mistakes on the real side are the same in every row.
+
+**Note on image sizes.** Real and fake images have very different sizes. Looking at the shorter side, 15% of the real images are under 300 pixels (e.g. 224x224) and 32% are 2048 pixels or more (up to 12800x15960), while 78% of the fake images are between 600 and 2047 pixels. Resizing to `loadSize` therefore enlarges or strongly shrinks many real images but shrinks most fake images only moderately, which leaves different traces. Part of what a detector picks up may be this difference in size rather than the generator. The largest real images also take longer to load.
+
+### AIGIBench
+
+The test set of AIGIBench ([paper](https://arxiv.org/abs/2505.12335), CC BY-NC-SA 4.0 licence, non-commercial use only): 25 subsets with about 106,000 real and 106,000 fake images in total, each subset with its own real images. The subsets cover GANs (ProGAN, R3GAN, StyleGAN3, StyleGAN-XL, StyleSwim, WFIR), diffusion models (DALLE-3, FLUX1-dev, GLIDE, Imagen3, Midjourney, SD3, SDXL), personalized generation that makes new images of a given person (BLIP, Infinite_ID, InstantID, IP_Adapter, PhotoMaker), face swaps (BlendFace, E4S, FaceSwap, InSwap, SimSwap) and images collected from online communities and social media (CommunityAI, SocialRF). Each subset gets its own row in the results.
+
+The test set is 176 GB, one zip per subset, and each zip unpacks to a folder with `0_real` and `1_fake` inside. From the `sidbench` folder (the download takes a couple of hours, and can be restarted with the same command if it stops):
+
+```bash
+mkdir -p ../datasets/AIGIBench
+hf download HorizonTEL/AIGIBench --repo-type dataset --local-dir ../datasets/AIGIBench --include "test/*"
+cd ../datasets/AIGIBench/test
+for z in *.zip; do echo "$z"; unzip -q -n "$z"; done      # the zips can be deleted afterwards
+cd -
+```
+
+Then run:
+
+```bash
+python evaluate.py --config configs/datasets/aigibench.yaml                    # one model, all images: about an hour
+python benchmark.py --config configs/datasets/aigibench.yaml --maxSample 500   # all models, 500 real + 500 fake per subset
+```
+
+The full benchmark on all images would take several days, which is why the example above uses `--maxSample`. It picks the same images in every run, so results with the same `--maxSample` can be compared with each other.
+
 # Citation 
 
 If you use our framework in your research, please cite our paper:

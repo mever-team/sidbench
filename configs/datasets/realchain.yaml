@@ -1,0 +1,25 @@
+# RealChain (ECCV 2026), the whole dataset scored as one, as in the paper
+#
+#   Paper:    https://arxiv.org/abs/2512.20937 ("Beyond Artifacts: Real-Centric Envelope Modeling for
+#             Reliable AI-Generated Image Detection")
+#   Download: https://huggingface.co/datasets/handsomerich/RealChain (no licence stated, no login needed)
+#
+# 7,000 real photos (MS-COCO, OpenImages, Unsplash, ImageNet) and 7,000 fake images: 1,000 from each of
+# 6 text-to-image generators (Flux1, Hunyuan3, NanoBanana, QwenImage, SDv3.5, Seedream4), all using the
+# same prompts, and 1,000 real photos edited or restyled with Seedream4 (i2i). All images, real and fake,
+# are JPEGs saved at the same quality (about 60), and many are cropped or resized.
+#
+# Unpack the download as the README describes, then run:
+#
+#   python evaluate.py --config configs/datasets/realchain.yaml
+#   python benchmark.py --config configs/datasets/realchain.yaml
+#
+# For one row per generator, use configs/datasets/realchain_by_generator.yaml instead.
+# If you keep the dataset somewhere else, change the two paths below.
+
+realPath: ../datasets/RealChain/Real
+fakePath: ../datasets/RealChain/fake       # all 7 generator folders inside it
+
+# Labels saved with the results. The results go to <resultFolder>/realchain/...
+source: realchain
+generativeModel: realchain                  # 7 generators together; family 'mixed' in configs/families.yaml

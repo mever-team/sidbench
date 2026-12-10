@@ -1,0 +1,43 @@
+# RealChain, one row per generator (optional; configs/datasets/realchain.yaml scores the whole dataset)
+#
+# Each of the 7 fake folders (1,000 images) is scored against all 7,000 real images, so:
+#   - the real images are scored again for every row, which makes a run about 5 times slower than realchain.yaml
+#   - only 12.5% of each row's images are fake, so AP is low even for a good detector (guessing gets about 12.5).
+#     Compare the rows with roc_auc in metrics.json instead, which doesn't depend on the share of fake images.
+#   - the 7 rows share the same real images, so they are not independent results
+#
+#   python evaluate.py --config configs/datasets/realchain_by_generator.yaml
+#   python benchmark.py --config configs/datasets/realchain_by_generator.yaml
+#
+# The results go to <resultFolder>/realchain_by_generator/..., apart from the whole-dataset results.
+# If you keep the dataset somewhere else, change the paths below.
+
+datasets:
+  - real_path: ../datasets/RealChain/Real
+    fake_path: ../datasets/RealChain/fake/Flux1
+    source: realchain_by_generator
+    generative_model: realchain_flux1
+  - real_path: ../datasets/RealChain/Real
+    fake_path: ../datasets/RealChain/fake/Hunyuan3
+    source: realchain_by_generator
+    generative_model: realchain_hunyuan3
+  - real_path: ../datasets/RealChain/Real
+    fake_path: ../datasets/RealChain/fake/NanoBanana
+    source: realchain_by_generator
+    generative_model: realchain_nanobanana
+  - real_path: ../datasets/RealChain/Real
+    fake_path: ../datasets/RealChain/fake/QwenImage
+    source: realchain_by_generator
+    generative_model: realchain_qwenimage
+  - real_path: ../datasets/RealChain/Real
+    fake_path: ../datasets/RealChain/fake/SDv3.5
+    source: realchain_by_generator
+    generative_model: realchain_sdv3.5
+  - real_path: ../datasets/RealChain/Real
+    fake_path: ../datasets/RealChain/fake/Seedream4
+    source: realchain_by_generator
+    generative_model: realchain_seedream4
+  - real_path: ../datasets/RealChain/Real
+    fake_path: ../datasets/RealChain/fake/i2i
+    source: realchain_by_generator
+    generative_model: realchain_i2i       # real photos edited or restyled with Seedream4
