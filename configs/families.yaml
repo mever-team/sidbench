@@ -49,6 +49,14 @@ diffusion:
   - mirage_t2i            # MIRAGE subsets made entirely by diffusion models
   - mirage_rmg
   - mirage_pcrmg
+  - realchain_flux1
+  - realchain_qwenimage
+  - realchain_sdv3.5
+  - realchain_seedream4
+
+multimodal_llm:            # image generation built into a large multimodal language model
+  - realchain_hunyuan3    # HunyuanImage 3.0
+  - realchain_nanobanana  # Gemini 2.5 Flash Image
 
 edited:                    # real photos with part of the image changed by a generator
   - mirage_ip_op          # inpainting / outpainting
@@ -56,8 +64,10 @@ edited:                    # real photos with part of the image changed by a gen
   - mirage_cb             # background change
   - mirage_fs             # face swap
   - mirage_tr             # probably virtual try-on
+  - realchain_i2i         # editing or restyling with Seedream4
 
-mixed:                     # datasets whose fake images come from several generators, without saying which made which
+mixed:                     # fake images from several generators scored together, or without saying which made which
   - genbuster             # GenBuster-Bench++: 7 image generators, including FLUX and GPT-4o
   - mirage_iid            # MIRAGE images collected from the internet, made in unknown ways
   - mirage_ood_r
+  - realchain             # RealChain, all 7 generators together
