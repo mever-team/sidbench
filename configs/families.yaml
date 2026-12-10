@@ -15,9 +15,19 @@ gan:
   - stargan
   - gaugan
   - whichfaceisreal       # StyleGAN faces collected from whichfaceisreal.com
+  - wfir                  # AIGIBench: whichfaceisreal.com
+  - r3gan                 # AIGIBench
+  - stylegan3             # AIGIBench
+  - stylegan-xl           # AIGIBench
+  - styleswim             # AIGIBench: StyleSwin (folder name as in the download)
 
 deepfake:
   - deepfake              # face-swap video frames (FaceForensics++)
+  - blendface             # AIGIBench face swaps
+  - e4s
+  - faceswap
+  - inswap
+  - simswap
 
 perceptual_loss:
   - crn
@@ -53,6 +63,19 @@ diffusion:
   - realchain_qwenimage
   - realchain_sdv3.5
   - realchain_seedream4
+  - dalle-3               # AIGIBench
+  - flux1-dev             # AIGIBench
+  - imagen3               # AIGIBench
+  - midjourney            # AIGIBench (Midjourney V6)
+  - sd3                   # AIGIBench
+  - sdxl                  # AIGIBench
+
+personalized:              # diffusion models that make new images of a given person from reference photos
+  - blip                  # AIGIBench: BLIP-Diffusion
+  - infinite_id           # AIGIBench
+  - instantid             # AIGIBench
+  - ip_adapter            # AIGIBench
+  - photomaker            # AIGIBench
 
 multimodal_llm:            # image generation built into a large multimodal language model
   - realchain_hunyuan3    # HunyuanImage 3.0
@@ -71,3 +94,5 @@ mixed:                     # fake images from several generators scored together
   - mirage_iid            # MIRAGE images collected from the internet, made in unknown ways
   - mirage_ood_r
   - realchain             # RealChain, all 7 generators together
+  - communityai           # AIGIBench: images shared in AI art communities
+  - socialrf              # AIGIBench: images collected from social media

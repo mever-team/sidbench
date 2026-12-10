@@ -1,0 +1,25 @@
+# AIGIBench, test set (NeurIPS 2025 Datasets & Benchmarks)
+#
+#   Paper:    https://arxiv.org/abs/2505.12335
+#   Download: https://huggingface.co/datasets/HorizonTEL/AIGIBench (CC BY-NC-SA 4.0, no login needed)
+#
+# 25 subsets with about 106,000 real and 106,000 fake images in total, each subset with its own real images:
+# GANs (ProGAN, R3GAN, StyleGAN3, StyleGAN-XL, StyleSwim, WFIR), diffusion models (DALLE-3, FLUX1-dev, GLIDE,
+# Imagen3, Midjourney, SD3, SDXL), personalized generation that makes images of a given person (BLIP,
+# Infinite_ID, InstantID, IP_Adapter, PhotoMaker), face swaps (BlendFace, E4S, FaceSwap, InSwap, SimSwap) and
+# images collected from online communities and social media (CommunityAI, SocialRF).
+# Each subset gets its own row in the results, labelled with its folder name.
+#
+# Download and unzip the test set as the README describes, then run:
+#
+#   python evaluate.py --config configs/datasets/aigibench.yaml
+#   python benchmark.py --config configs/datasets/aigibench.yaml --maxSample 500
+#
+# One model on all images takes about an hour. The full benchmark on all images would take days, so use
+# --maxSample to limit the number of real and fake images per subset (500 real + 500 fake takes about 5-6 hours).
+# If you keep the dataset somewhere else, change the path below.
+
+dataRoot: ../datasets/AIGIBench/test
+
+# Labels saved with the results. The results go to <resultFolder>/aigibench/...
+source: aigibench

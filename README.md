@@ -361,6 +361,29 @@ To get one row per generator, use `configs/datasets/realchain_by_generator.yaml`
 
 **Note on image sizes.** Real and fake images have very different sizes. Looking at the shorter side, 15% of the real images are under 300 pixels (e.g. 224x224) and 32% are 2048 pixels or more (up to 12800x15960), while 78% of the fake images are between 600 and 2047 pixels. Resizing to `loadSize` therefore enlarges or strongly shrinks many real images but shrinks most fake images only moderately, which leaves different traces. Part of what a detector picks up may be this difference in size rather than the generator. The largest real images also take longer to load.
 
+### AIGIBench
+
+The test set of AIGIBench ([paper](https://arxiv.org/abs/2505.12335), CC BY-NC-SA 4.0 licence, non-commercial use only): 25 subsets with about 106,000 real and 106,000 fake images in total, each subset with its own real images. The subsets cover GANs (ProGAN, R3GAN, StyleGAN3, StyleGAN-XL, StyleSwim, WFIR), diffusion models (DALLE-3, FLUX1-dev, GLIDE, Imagen3, Midjourney, SD3, SDXL), personalized generation that makes new images of a given person (BLIP, Infinite_ID, InstantID, IP_Adapter, PhotoMaker), face swaps (BlendFace, E4S, FaceSwap, InSwap, SimSwap) and images collected from online communities and social media (CommunityAI, SocialRF). Each subset gets its own row in the results.
+
+The test set is 176 GB, one zip per subset, and each zip unpacks to a folder with `0_real` and `1_fake` inside. From the `sidbench` folder (the download takes a couple of hours, and can be restarted with the same command if it stops):
+
+```bash
+mkdir -p ../datasets/AIGIBench
+hf download HorizonTEL/AIGIBench --repo-type dataset --local-dir ../datasets/AIGIBench --include "test/*"
+cd ../datasets/AIGIBench/test
+for z in *.zip; do echo "$z"; unzip -q -n "$z"; done      # the zips can be deleted afterwards
+cd -
+```
+
+Then run:
+
+```bash
+python evaluate.py --config configs/datasets/aigibench.yaml                    # one model, all images: about an hour
+python benchmark.py --config configs/datasets/aigibench.yaml --maxSample 500   # all models, 500 real + 500 fake per subset
+```
+
+The full benchmark on all images would take several days, which is why the example above uses `--maxSample`. It picks the same images in every run, so results with the same `--maxSample` can be compared with each other.
+
 # Citation 
 
 If you use our framework in your research, please cite our paper:
