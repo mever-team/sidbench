@@ -8,15 +8,31 @@
 # each made a different way (text-to-image, inpainting, face swap, ...), so they are scored against the
 # OOD-R real images, which come from the same source, as in the paper.
 #
-# The download is a set of parquet files. Unpack them into folders once, then run (the README has the commands):
+# The download is a set of parquet files (tables that hold the images), so it needs one extra step that writes
+# the images into folders of .jpg files, exactly as stored, without compressing them again (needs pyarrow).
+# From the sidbench folder:
 #
-#   python scripts/prepare_mirage.py ../datasets/MIRAGE
+#   mkdir -p ../datasets/MIRAGE
+#   hf download MIRAGE-GROUP/MIRAGE --repo-type dataset --local-dir ../datasets/MIRAGE
+#   python scripts/prepare_mirage.py ../datasets/MIRAGE     # writes ../datasets/MIRAGE/images/<subset>/0_real and 1_fake
+#
+# After this the parquet files in ../datasets/MIRAGE/data are no longer needed. Then run:
+#
 #   python evaluate.py --config configs/datasets/mirage.yaml
 #   python benchmark.py --config configs/datasets/mirage.yaml
 #
-# The subsets have different numbers of real and fake images (e.g. 593 real vs 3,391 fake for t2i), and AP
-# depends on that ratio: a detector that guesses scores about the share of fake images. To compare subsets,
-# also look at roc_auc in metrics.json, which doesn't depend on the ratio.
+# Note on the real images, which affects how to read the results. Only IID and OOD-R come with real images of
+# their own; the other 8 subsets are all scored against the same 593 OOD-R real images. So:
+#   - The 9 rows that use OOD-R are not independent. They share the same real images, so the detector makes the
+#     same mistakes on the real side in all of them, and only the fake images differ. If a detector handles
+#     those 593 photos badly, all 9 rows go down together, and averaging them counts the same real images 9
+#     times. For the same reason, the summary at the start of a run shows 6,135 real images.
+#   - The share of fake images goes from 27% (fs: 593 real, 218 fake) to 85% (t2i: 593 real, 3,391 fake).
+#     AP depends on this share: a detector that just guesses gets an AP of about the share of fake images, so
+#     t2i can show an AP near 90 and fs near 50 even when the detector does equally well on both.
+#   - To compare subsets, use roc_auc in each results folder's metrics.json, where 50 always means guessing,
+#     together with r_acc and f_acc (the share of real and of fake images classified correctly at the 0.5
+#     threshold). Use AP only to compare detectors on the same subset.
 #
 # Each subset gets its own row in the results, under <resultFolder>/mirage/...
 # If you keep the dataset somewhere else, change the paths below.

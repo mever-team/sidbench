@@ -8,7 +8,13 @@
 # The real images come from the OpenVid-1M HD video dataset. The file names don't say which generator
 # made each fake, so the dataset is scored as a whole, not per generator.
 #
-# Download it into a datasets folder next to the sidbench folder (the README has the commands), then:
+# Download and unzip it into a datasets folder next to the sidbench folder. From the sidbench folder:
+#
+#   mkdir -p ../datasets/GenBuster-Bench-plusplus
+#   hf download l8cv/GenBuster-Bench-plusplus --repo-type dataset --local-dir ../datasets/GenBuster-Bench-plusplus
+#   cd ../datasets/GenBuster-Bench-plusplus && unzip GenBuster-Bench-plusplus.zip && cd -
+#
+# The download also contains videos, which SIDBench doesn't use. Then run:
 #
 #   python evaluate.py --config configs/datasets/genbuster.yaml
 #   python benchmark.py --config configs/datasets/genbuster.yaml

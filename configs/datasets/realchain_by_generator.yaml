@@ -6,6 +6,8 @@
 #     Compare the rows with roc_auc in metrics.json instead, which doesn't depend on the share of fake images.
 #   - the 7 rows share the same real images, so they are not independent results
 #
+# Download and unpack the dataset as described in configs/datasets/realchain.yaml, then run:
+#
 #   python evaluate.py --config configs/datasets/realchain_by_generator.yaml
 #   python benchmark.py --config configs/datasets/realchain_by_generator.yaml
 #

@@ -2,17 +2,35 @@
 #
 #   Paper:    https://arxiv.org/abs/2512.20937 ("Beyond Artifacts: Real-Centric Envelope Modeling for
 #             Reliable AI-Generated Image Detection")
-#   Download: https://huggingface.co/datasets/handsomerich/RealChain (no licence stated, no login needed)
+#   Download: https://huggingface.co/datasets/handsomerich/RealChain (CC BY-NC 4.0, no login needed)
+#   Code:     https://github.com/handsome-rich/REM (states the dataset licence)
 #
 # 7,000 real photos (MS-COCO, OpenImages, Unsplash, ImageNet) and 7,000 fake images: 1,000 from each of
 # 6 text-to-image generators (Flux1, Hunyuan3, NanoBanana, QwenImage, SDv3.5, Seedream4), all using the
 # same prompts, and 1,000 real photos edited or restyled with Seedream4 (i2i). All images, real and fake,
 # are JPEGs saved at the same quality (about 60), and many are cropped or resized.
 #
-# Unpack the download as the README describes, then run:
+# The download is a tar file of real images and one zip per generator, with no folders inside the zips,
+# so unpack each into its own folder. From the sidbench folder:
+#
+#   mkdir -p ../datasets/RealChain
+#   hf download handsomerich/RealChain --repo-type dataset --local-dir ../datasets/RealChain
+#   cd ../datasets/RealChain
+#   tar -xf Real.tar                                                  # real images, into Real/
+#   mkdir -p fake
+#   for z in *.zip; do unzip -q -n "$z" -d "fake/${z%.zip}"; done    # fake images, into fake/<generator>/
+#   cd -
+#
+# Then run:
 #
 #   python evaluate.py --config configs/datasets/realchain.yaml
 #   python benchmark.py --config configs/datasets/realchain.yaml
+#
+# Note on image sizes: real and fake images have very different sizes. Looking at the shorter side, 15% of
+# the real images are under 300 pixels (e.g. 224x224) and 32% are 2048 pixels or more (up to 12800x15960),
+# while 78% of the fake images are between 600 and 2047 pixels. Resizing to loadSize therefore enlarges or
+# strongly shrinks many real images but shrinks most fake images only moderately, which leaves different
+# traces, so part of what a detector picks up may be this difference in size rather than the generator.
 #
 # For one row per generator, use configs/datasets/realchain_by_generator.yaml instead.
 # If you keep the dataset somewhere else, change the two paths below.

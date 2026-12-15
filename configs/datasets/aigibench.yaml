@@ -10,7 +10,16 @@
 # images collected from online communities and social media (CommunityAI, SocialRF).
 # Each subset gets its own row in the results, labelled with its folder name.
 #
-# Download and unzip the test set as the README describes, then run:
+# The test set is 176 GB, one zip per subset, and each zip unpacks to a folder with 0_real and 1_fake inside.
+# From the sidbench folder (the download takes a couple of hours, and can be restarted with the same command):
+#
+#   mkdir -p ../datasets/AIGIBench
+#   hf download HorizonTEL/AIGIBench --repo-type dataset --local-dir ../datasets/AIGIBench --include "test/*"
+#   cd ../datasets/AIGIBench/test
+#   for z in *.zip; do echo "$z"; unzip -q -n "$z"; done      # the zips can be deleted afterwards
+#   cd -
+#
+# Then run:
 #
 #   python evaluate.py --config configs/datasets/aigibench.yaml
 #   python benchmark.py --config configs/datasets/aigibench.yaml --maxSample 500
