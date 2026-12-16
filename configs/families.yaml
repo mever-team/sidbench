@@ -96,3 +96,8 @@ mixed:                     # fake images from several generators scored together
   - realchain             # RealChain, all 7 generators together
   - communityai           # AIGIBench: images shared in AI art communities
   - socialrf              # AIGIBench: images collected from social media
+  - itw_sm                # ITW-SM: AI images posted on social media, generators unknown
+  - itw_sm_facebook
+  - itw_sm_instagram
+  - itw_sm_linkedin
+  - itw_sm_x

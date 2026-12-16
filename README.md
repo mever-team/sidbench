@@ -76,6 +76,7 @@ The top of each config file has the download commands, any preparation step, and
 |[MIRAGE](https://arxiv.org/abs/2508.13223)|AAAI 2026|1,391 / 10,682|In the wild, text-to-image, editing, face swap|[:link:](https://huggingface.co/datasets/MIRAGE-GROUP/MIRAGE)|[mirage](configs/datasets/mirage.yaml)|
 |[RealChain](https://arxiv.org/abs/2512.20937)|ECCV 2026|7,000 / 7,000|Recent text-to-image and editing, after social media processing|[:link:](https://huggingface.co/datasets/handsomerich/RealChain)|[realchain](configs/datasets/realchain.yaml)|
 |[AIGIBench](https://arxiv.org/abs/2505.12335)|NeurIPS 2025 (D&B)|106,502 / 106,300|GAN, diffusion, personalized, face swap, social media|[:link:](https://huggingface.co/datasets/HorizonTEL/AIGIBench)|[aigibench](configs/datasets/aigibench.yaml)|
+|[ITW-SM](https://arxiv.org/abs/2507.10236)|MAD 2026|5,000 / 5,000|In the wild, from Facebook, Instagram, LinkedIn and X (access must be requested)|[:link:](https://huggingface.co/datasets/dkarageo/itw-sm)|[itw_sm](configs/datasets/itw_sm.yaml)|
 
 More datasets, including those from the original SIDBench paper (wang2020, ojha2023, Synthbuster), will be added.
 

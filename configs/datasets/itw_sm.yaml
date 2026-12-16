@@ -1,0 +1,33 @@
+# ITW-SM (In The Wild - Social Media)
+#
+#   Paper:    https://arxiv.org/abs/2507.10236
+#   Download: https://huggingface.co/datasets/dkarageo/itw-sm (gated: request access on the page first.
+#             Research use only, no redistribution, see the LICENSE file in the download)
+#
+# 5,000 real and 5,000 AI-generated images collected from Facebook, Instagram, LinkedIn and X, kept at
+# their original size and compression as posted (0.08 to 45 MP, almost all JPEG). Real images come from
+# verified accounts, fake ones from accounts that share AI images. The generators are unknown, so the
+# dataset is scored as a whole. configs/datasets/itw_sm_by_platform.yaml scores each platform separately.
+#
+# After access is approved, log in with your Hugging Face token (hf auth login) and download it into a
+# datasets folder next to the sidbench folder. The dataset is 10,000 separate files and Hugging Face allows
+# about 1,000 requests per 5 minutes, so the download stops partway with "429 Too Many Requests". This loop
+# waits and resumes until it's done (finished files are skipped). From the sidbench folder:
+#
+#   mkdir -p ../datasets/ITW-SM
+#   until hf download dkarageo/itw-sm --repo-type dataset --local-dir ../datasets/ITW-SM --max-workers 4; do echo "Rate limited, waiting 5 minutes..."; sleep 300; done
+#
+# Then run:
+#
+#   python evaluate.py --config configs/datasets/itw_sm.yaml
+#   python benchmark.py --config configs/datasets/itw_sm.yaml
+#
+# Other options can be added on the command line, e.g. --modelName Rine (--ckpt is only needed for other weights)
+# If you keep the dataset somewhere else, change the two paths below.
+
+realPath: ../datasets/ITW-SM/0_real
+fakePath: ../datasets/ITW-SM/1_fake
+
+# Labels saved with the results. The results go to <resultFolder>/itw_sm/...
+source: itw_sm
+generativeModel: itw_sm      # the generators are unknown; family 'mixed' in configs/families.yaml
