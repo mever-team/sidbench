@@ -1,0 +1,80 @@
+# MIRAGE: AI-generated image detection in the wild (AAAI 2026)
+#
+#   Paper:    https://arxiv.org/abs/2508.13223
+#   Download: https://huggingface.co/datasets/MIRAGE-GROUP/MIRAGE (CC BY-NC 4.0, no login needed)
+#
+# 1,391 real and 10,682 fake JPEG images in 10 subsets. IID and OOD-R hold both real and fake images
+# collected from the internet and checked by human experts. The other 8 subsets hold only fake images,
+# each made a different way (text-to-image, inpainting, face swap, ...), so they are scored against the
+# OOD-R real images, which come from the same source, as in the paper.
+#
+# The download is a set of parquet files (tables that hold the images), so it needs one extra step that writes
+# the images into folders of .jpg files, exactly as stored, without compressing them again (needs pyarrow).
+# From the sidbench folder:
+#
+#   mkdir -p ../datasets/MIRAGE
+#   hf download MIRAGE-GROUP/MIRAGE --repo-type dataset --local-dir ../datasets/MIRAGE
+#   python scripts/prepare_mirage.py ../datasets/MIRAGE     # writes ../datasets/MIRAGE/images/<subset>/0_real and 1_fake
+#
+# After this the parquet files in ../datasets/MIRAGE/data are no longer needed. Then run:
+#
+#   python evaluate.py --config configs/datasets/mirage.yaml
+#   python benchmark.py --config configs/datasets/mirage.yaml
+#
+# Note on the real images, which affects how to read the results. Only IID and OOD-R come with real images of
+# their own; the other 8 subsets are all scored against the same 593 OOD-R real images. So:
+#   - The 9 rows that use OOD-R are not independent. They share the same real images, so the detector makes the
+#     same mistakes on the real side in all of them, and only the fake images differ. If a detector handles
+#     those 593 photos badly, all 9 rows go down together, and averaging them counts the same real images 9
+#     times. For the same reason, the summary at the start of a run shows 6,135 real images.
+#   - The share of fake images goes from 27% (fs: 593 real, 218 fake) to 85% (t2i: 593 real, 3,391 fake).
+#     AP depends on this share: a detector that just guesses gets an AP of about the share of fake images, so
+#     t2i can show an AP near 90 and fs near 50 even when the detector does equally well on both.
+#   - To compare subsets, use roc_auc in each results folder's metrics.json, where 50 always means guessing,
+#     together with r_acc and f_acc (the share of real and of fake images classified correctly at the 0.5
+#     threshold). Use AP only to compare detectors on the same subset.
+#
+# Each subset gets its own row in the results, under <resultFolder>/mirage/...
+# If you keep the dataset somewhere else, change the paths below.
+
+datasets:
+  - real_path: ../datasets/MIRAGE/images/iid/0_real
+    fake_path: ../datasets/MIRAGE/images/iid/1_fake
+    source: mirage
+    generative_model: mirage_iid          # in-distribution test set
+  - real_path: ../datasets/MIRAGE/images/ood_r/0_real
+    fake_path: ../datasets/MIRAGE/images/ood_r/1_fake
+    source: mirage
+    generative_model: mirage_ood_r        # out-of-distribution images from an unseen source
+  - real_path: ../datasets/MIRAGE/images/ood_r/0_real
+    fake_path: ../datasets/MIRAGE/images/t2i/1_fake
+    source: mirage
+    generative_model: mirage_t2i          # text-to-image (CogView4, HiDream, Wan2.1, ...)
+  - real_path: ../datasets/MIRAGE/images/ood_r/0_real
+    fake_path: ../datasets/MIRAGE/images/rmg/1_fake
+    source: mirage
+    generative_model: mirage_rmg          # realistic people (FLUX, SD 3.5, SDXL with LoRAs)
+  - real_path: ../datasets/MIRAGE/images/ood_r/0_real
+    fake_path: ../datasets/MIRAGE/images/pcrmg/1_fake
+    source: mirage
+    generative_model: mirage_pcrmg        # realistic people copying a given pose
+  - real_path: ../datasets/MIRAGE/images/ood_r/0_real
+    fake_path: ../datasets/MIRAGE/images/ip_op/1_fake
+    source: mirage
+    generative_model: mirage_ip_op        # inpainting / outpainting of real photos
+  - real_path: ../datasets/MIRAGE/images/ood_r/0_real
+    fake_path: ../datasets/MIRAGE/images/ie/1_fake
+    source: mirage
+    generative_model: mirage_ie           # editing from text instructions (FLUX Kontext, InstructPix2Pix, ...)
+  - real_path: ../datasets/MIRAGE/images/ood_r/0_real
+    fake_path: ../datasets/MIRAGE/images/cb/1_fake
+    source: mirage
+    generative_model: mirage_cb           # background changed
+  - real_path: ../datasets/MIRAGE/images/ood_r/0_real
+    fake_path: ../datasets/MIRAGE/images/fs/1_fake
+    source: mirage
+    generative_model: mirage_fs           # face swap
+  - real_path: ../datasets/MIRAGE/images/ood_r/0_real
+    fake_path: ../datasets/MIRAGE/images/tr/1_fake
+    source: mirage
+    generative_model: mirage_tr           # 'TR' in the download, probably virtual try-on (clothes swapped)

@@ -14,6 +14,9 @@ import random
 
 
 ImageFile.LOAD_TRUNCATED_IMAGES = True
+# Pillow refuses images over ~179 million pixels as a safety check against malicious files, but benchmark
+# datasets can contain genuine high-resolution photos (e.g. a 12800x15960 photo in RealChain)
+Image.MAX_IMAGE_PIXELS = None
 
 
 def png2jpg(img, quality):
