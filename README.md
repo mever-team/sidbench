@@ -79,6 +79,7 @@ The top of each config file has the download commands, any preparation step, and
 |[ITW-SM](https://arxiv.org/abs/2507.10236)|MAD 2026|5,000 / 5,000|In the wild, from Facebook, Instagram, LinkedIn and X (access must be requested)|[:link:](https://huggingface.co/datasets/dkarageo/itw-sm)|[itw_sm](configs/datasets/itw_sm.yaml)|
 |[Synthbuster](https://doi.org/10.1109/OJSP.2023.3337714)|IEEE OJSP 2024|999 / 9,000|Diffusion text-to-image (DALL-E 2/3, Midjourney, Firefly, SD 1.3 to XL, Glide), uncompressed|[fake](https://zenodo.org/records/10066460), [real](http://loki.disi.unitn.it/RAISE/download.html)|[synthbuster](configs/datasets/synthbuster.yaml)|
 |[ojha2023](https://arxiv.org/abs/2302.10174)|CVPR 2023|2,000 / 8,000|Diffusion and text-to-image (LDM, Glide, guided diffusion, DALL-E mini)|[:link:](https://drive.google.com/file/d/1FXlGIRh_Ud3cScMgSVDbEWmPDmjcrm1t/view)|[ojha2023](configs/datasets/ojha2023.yaml)|
+|[RRDataset](https://arxiv.org/abs/2509.09172)|ICCV 2025|25,499 / 25,500|Original, shared on social media, and photographed or scanned again|[:link:](https://zenodo.org/records/14963880)|[rrdataset](configs/datasets/rrdataset.yaml)|
 
 More datasets, including wang2020 from the original SIDBench paper, will be added.
 

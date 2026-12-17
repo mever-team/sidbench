@@ -101,3 +101,6 @@ mixed:                     # fake images from several generators scored together
   - itw_sm_instagram
   - itw_sm_linkedin
   - itw_sm_x
+  - rrdataset_original    # RRDataset: several generators, the generator isn't given per image
+  - rrdataset_transfer
+  - rrdataset_redigital
