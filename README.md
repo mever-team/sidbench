@@ -77,8 +77,9 @@ The top of each config file has the download commands, any preparation step, and
 |[RealChain](https://arxiv.org/abs/2512.20937)|ECCV 2026|7,000 / 7,000|Recent text-to-image and editing, after social media processing|[:link:](https://huggingface.co/datasets/handsomerich/RealChain)|[realchain](configs/datasets/realchain.yaml)|
 |[AIGIBench](https://arxiv.org/abs/2505.12335)|NeurIPS 2025 (D&B)|106,502 / 106,300|GAN, diffusion, personalized, face swap, social media|[:link:](https://huggingface.co/datasets/HorizonTEL/AIGIBench)|[aigibench](configs/datasets/aigibench.yaml)|
 |[ITW-SM](https://arxiv.org/abs/2507.10236)|MAD 2026|5,000 / 5,000|In the wild, from Facebook, Instagram, LinkedIn and X (access must be requested)|[:link:](https://huggingface.co/datasets/dkarageo/itw-sm)|[itw_sm](configs/datasets/itw_sm.yaml)|
+|[Synthbuster](https://doi.org/10.1109/OJSP.2023.3337714)|IEEE OJSP 2024|999 / 9,000|Diffusion text-to-image (DALL-E 2/3, Midjourney, Firefly, SD 1.3 to XL, Glide), uncompressed|[fake](https://zenodo.org/records/10066460), [real](http://loki.disi.unitn.it/RAISE/download.html)|[synthbuster](configs/datasets/synthbuster.yaml)|
 
-More datasets, including those from the original SIDBench paper (wang2020, ojha2023, Synthbuster), will be added.
+More datasets, including the rest of the original SIDBench paper's test sets (wang2020, ojha2023), will be added.
 
 ## Usage
 
@@ -233,7 +234,7 @@ Each subfolder (`biggan`, `progan`, ...) is scored separately and labelled with 
 
 **`--realPath` and `--fakePath`** take any two folders: every image under `--realPath` is real and every image under `--fakePath` is fake, whatever the folders and files are called. If one of them uses the `0_real`/`1_fake` naming, only the images named that way are used from it (the real folder's `0_real` images, the fake folder's `1_fake` images), so you can also point both at folders laid out for `--dataPath`. If both are the same folder, it works like `--dataPath`.
 
-Images are searched in all subfolders. Files ending in `.png`, `.jpg`, `.jpeg` or `.bmp`, in any upper or lower case, are used.
+Images are searched in all subfolders. Files ending in `.png`, `.jpg`, `.jpeg`, `.bmp`, `.tif` or `.tiff`, in any upper or lower case, are used.
 
 Before any model is loaded, the script prints how many real and fake images it found for each dataset, with notes about images it found but did not use (e.g. `using 100 of 1000 images, only those named 0_real`). It then stops with a list of every problem it found: missing folders, datasets without real or without fake images, images that count as both, and a real folder holding images named `1_fake` but none named `0_real` (or the reverse), which usually means the two folders were swapped.
 

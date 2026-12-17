@@ -39,7 +39,7 @@ def gaussian_blur(img, sigma):
     return Image.fromarray(img)
 
 
-IMAGE_EXTENSIONS = ('.png', '.jpg', '.jpeg', '.bmp')
+IMAGE_EXTENSIONS = ('.png', '.jpg', '.jpeg', '.bmp', '.tif', '.tiff')
 
 
 def get_list(path, exts=IMAGE_EXTENSIONS):
