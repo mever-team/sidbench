@@ -1,0 +1,77 @@
+# Synthbuster (one of the test sets of the original SIDBench paper)
+#
+#   Paper:    https://doi.org/10.1109/OJSP.2023.3337714
+#   Fakes:    https://zenodo.org/records/10066460 (CC BY-NC-SA 4.0, no login needed)
+#   Reals:    RAISE-1k, http://loki.disi.unitn.it/RAISE/download.html (free form to fill in, non-commercial research only)
+#
+# 9,000 fake PNG images, 1,000 from each of 9 diffusion generators (Glide, DALL-E 2 and 3, Firefly, Midjourney v5,
+# Stable Diffusion 1.3, 1.4, 2 and XL). Their prompts were written from the 1,000 photos of RAISE-1k, which are
+# used as the real images (uncompressed TIFF camera photos, 3008x2000 to 4928x3264). Neither part has been
+# compressed or resized, so the degradations of benchmark.py are the only ones applied.
+#
+# Each generator is scored against the same real images, so the 9 rows share their real half and are not
+# independent results. Each row is about half real and half fake, so AP can be read as usual. The original
+# SIDBench used the same source and generator names, so the results can be compared with it.
+#
+# One RAISE-1k photo, r0bf7f938t.TIF, is broken on the RAISE server itself (it can't be opened), so it has
+# to be removed and 999 real images are used.
+#
+# Download into a datasets folder next to the sidbench folder. From the sidbench folder:
+#
+#   mkdir -p ../datasets/Synthbuster && cd ../datasets/Synthbuster
+#   wget -c -O synthbuster.zip "https://zenodo.org/records/10066460/files/synthbuster.zip?download=1"
+#   unzip -q synthbuster.zip                 # 12.4 GB, makes synthbuster/<generator>/
+#
+# For the real images, choose RAISE-1k on the RAISE download page and fill in the form. This gives
+# RAISE_1k.csv, a list of download links (no images). Put it in ../datasets/Synthbuster, then:
+#
+#   tail -n +2 RAISE_1k.csv | cut -d, -f3 | tr -d '\r' > raise_1k_tiff_urls.txt
+#   wget -c -i raise_1k_tiff_urls.txt -P raise         # about 22 GB, rerun the same line if it stops
+#   mkdir -p broken && mv raise/r0bf7f938t.TIF broken/
+#   cd -
+#
+# Then run:
+#
+#   python evaluate.py --config configs/datasets/synthbuster.yaml
+#   python benchmark.py --config configs/datasets/synthbuster.yaml
+#
+# Other options can be added on the command line, e.g. --modelName Rine (--ckpt is only needed for other weights)
+# If you keep the dataset somewhere else, change the paths below.
+
+datasets:
+  - real_path: ../datasets/Synthbuster/raise
+    fake_path: ../datasets/Synthbuster/synthbuster/glide
+    source: synthbuster
+    generative_model: glide
+  - real_path: ../datasets/Synthbuster/raise
+    fake_path: ../datasets/Synthbuster/synthbuster/dalle2
+    source: synthbuster
+    generative_model: dalle2
+  - real_path: ../datasets/Synthbuster/raise
+    fake_path: ../datasets/Synthbuster/synthbuster/dalle3
+    source: synthbuster
+    generative_model: dalle3
+  - real_path: ../datasets/Synthbuster/raise
+    fake_path: ../datasets/Synthbuster/synthbuster/firefly
+    source: synthbuster
+    generative_model: firefly
+  - real_path: ../datasets/Synthbuster/raise
+    fake_path: ../datasets/Synthbuster/synthbuster/midjourney-v5
+    source: synthbuster
+    generative_model: midjourney-v5
+  - real_path: ../datasets/Synthbuster/raise
+    fake_path: ../datasets/Synthbuster/synthbuster/stable-diffusion-1-3
+    source: synthbuster
+    generative_model: stable-diffusion-1-3
+  - real_path: ../datasets/Synthbuster/raise
+    fake_path: ../datasets/Synthbuster/synthbuster/stable-diffusion-1-4
+    source: synthbuster
+    generative_model: stable-diffusion-1-4
+  - real_path: ../datasets/Synthbuster/raise
+    fake_path: ../datasets/Synthbuster/synthbuster/stable-diffusion-2
+    source: synthbuster
+    generative_model: stable-diffusion-2
+  - real_path: ../datasets/Synthbuster/raise
+    fake_path: ../datasets/Synthbuster/synthbuster/stable-diffusion-xl
+    source: synthbuster
+    generative_model: stable-diffusion-xl

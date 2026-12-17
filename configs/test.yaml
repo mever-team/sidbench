@@ -6,7 +6,7 @@
 # Keys are the command-line flag names; `python test.py --help` lists every option.
 # Relative paths are relative to the folder you run the command from.
 
-# Folder of images to classify, searched recursively for .png, .jpg, .jpeg and .bmp files
+# Folder of images to classify, searched recursively for .png, .jpg, .jpeg, .bmp, .tif and .tiff files
 dataPath: path/to/images
 
 # Detector and its pretrained weights (the README lists the models and weight files)
