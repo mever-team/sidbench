@@ -104,3 +104,4 @@ mixed:                     # fake images from several generators scored together
   - rrdataset_original    # RRDataset: several generators, the generator isn't given per image
   - rrdataset_transfer
   - rrdataset_redigital
+  - aigenimages2026       # AIGenImages2026: 19 text-to-image models from 2025
