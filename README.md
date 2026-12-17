@@ -81,6 +81,7 @@ The top of each config file has the download commands, any preparation step, and
 |[ojha2023](https://arxiv.org/abs/2302.10174)|CVPR 2023|2,000 / 8,000|Diffusion and text-to-image (LDM, Glide, guided diffusion, DALL-E mini)|[:link:](https://drive.google.com/file/d/1FXlGIRh_Ud3cScMgSVDbEWmPDmjcrm1t/view)|[ojha2023](configs/datasets/ojha2023.yaml)|
 |[RRDataset](https://arxiv.org/abs/2509.09172)|ICCV 2025|25,499 / 25,500|Original, shared on social media, and photographed or scanned again|[:link:](https://zenodo.org/records/14963880)|[rrdataset](configs/datasets/rrdataset.yaml)|
 |[AIGenImages2026](https://doi.org/10.1145/3810988.3812662)|MAD 2026|559 / 559|19 text-to-image models from 2025 (GPT-image, Gemini, FLUX.2, Midjourney v7, ...)|[:link:](https://huggingface.co/datasets/pthan12/AIGenImages2026)|[aigenimages2026](configs/datasets/aigenimages2026.yaml)|
+|[GenImage](https://arxiv.org/abs/2306.08571)|NeurIPS 2023 (D&B)|50,000 / 50,000|ImageNet classes: GAN, diffusion, Midjourney (8 generators)|[:link:](https://drive.google.com/drive/folders/1jGt10bwTbhEZuGXLyvrCuxOI0cBqQ1FS)|[genimage](configs/datasets/genimage.yaml)|
 
 More datasets, including wang2020 from the original SIDBench paper, will be added.
 
