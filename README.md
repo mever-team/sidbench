@@ -78,8 +78,9 @@ The top of each config file has the download commands, any preparation step, and
 |[AIGIBench](https://arxiv.org/abs/2505.12335)|NeurIPS 2025 (D&B)|106,502 / 106,300|GAN, diffusion, personalized, face swap, social media|[:link:](https://huggingface.co/datasets/HorizonTEL/AIGIBench)|[aigibench](configs/datasets/aigibench.yaml)|
 |[ITW-SM](https://arxiv.org/abs/2507.10236)|MAD 2026|5,000 / 5,000|In the wild, from Facebook, Instagram, LinkedIn and X (access must be requested)|[:link:](https://huggingface.co/datasets/dkarageo/itw-sm)|[itw_sm](configs/datasets/itw_sm.yaml)|
 |[Synthbuster](https://doi.org/10.1109/OJSP.2023.3337714)|IEEE OJSP 2024|999 / 9,000|Diffusion text-to-image (DALL-E 2/3, Midjourney, Firefly, SD 1.3 to XL, Glide), uncompressed|[fake](https://zenodo.org/records/10066460), [real](http://loki.disi.unitn.it/RAISE/download.html)|[synthbuster](configs/datasets/synthbuster.yaml)|
+|[ojha2023](https://arxiv.org/abs/2302.10174)|CVPR 2023|2,000 / 8,000|Diffusion and text-to-image (LDM, Glide, guided diffusion, DALL-E mini)|[:link:](https://drive.google.com/file/d/1FXlGIRh_Ud3cScMgSVDbEWmPDmjcrm1t/view)|[ojha2023](configs/datasets/ojha2023.yaml)|
 
-More datasets, including the rest of the original SIDBench paper's test sets (wang2020, ojha2023), will be added.
+More datasets, including wang2020 from the original SIDBench paper, will be added.
 
 ## Usage
 
