@@ -1,0 +1,28 @@
+# ITW-SM (In The Wild - Social Media)
+#
+#   Paper:    https://arxiv.org/abs/2507.10236
+#   Download: https://huggingface.co/datasets/dkarageo/itw-sm (gated: request access on the page first.
+#             Research use only, no redistribution, see the LICENSE file in the download)
+#
+# 5,000 real and 5,000 AI-generated images collected from Facebook, Instagram, LinkedIn and X, kept at
+# their original size and compression as posted (0.08 to 45 MP, almost all JPEG). Real images come from
+# verified accounts, fake ones from accounts that share AI images. The generators are unknown, so the
+# dataset is scored as a whole. configs/datasets/itw_sm_by_platform.yaml scores each platform separately.
+#
+# After access is approved, log in (hf auth login) and download it into a datasets folder next to the sidbench
+# folder. From the sidbench folder:
+#
+#   hf download dkarageo/itw-sm metadata.csv --repo-type dataset --local-dir ../datasets/ITW-SM &&
+#   until hf download dkarageo/itw-sm --repo-type dataset --local-dir ../datasets/ITW-SM --max-workers 4; do echo "Rate limited, waiting 5 minutes..."; sleep 300; done
+#
+# Then run:
+#
+#   python evaluate.py --config configs/datasets/itw_sm.yaml
+#   python benchmark.py --config configs/datasets/itw_sm.yaml
+
+realPath: ../datasets/ITW-SM/0_real
+fakePath: ../datasets/ITW-SM/1_fake
+
+# Labels saved with the results. The results go to <resultFolder>/itw_sm/...
+source: itw_sm
+generativeModel: itw_sm      # the generators are unknown; family 'mixed' in configs/families.yaml

@@ -1,0 +1,34 @@
+# AIGenImages2026, test part
+#
+#   Paper:    https://doi.org/10.1145/3810988.3812662 (MAD '26), also https://arxiv.org/abs/2605.02567
+#   Download: https://huggingface.co/datasets/pthan12/AIGenImages2026 (CC BY 4.0, no login needed)
+#
+# 559 real and 559 fake images. The fakes come from 19 text-to-image models released in 2025 (GPT-image-1 and 1.5,
+# Gemini 2.5 Flash Image and 3 Pro Image, FLUX.2, Midjourney v7, Imagen 4, Seedream 4.5, Reve, Ideogram v3, ...),
+# about 31 each, in one subfolder per model. Each real image was chosen to match the content of one fake image
+# (val/eval_real_pairs.csv). With so few images per model, the test set is scored as a whole, not per model
+# (family 'mixed' in configs/families.yaml).
+# The download also has a train part (4,879 real and 4,879 fake) used to train the detector of the paper, so it
+# isn't used here.
+#
+# Download and unpack it into a datasets folder next to the sidbench folder. The archive keeps the folder path of
+# the server it was packed on, so the images are moved up out of it. From the sidbench folder:
+#
+#   mkdir -p ../datasets/AIGenImages2026 && cd ../datasets/AIGenImages2026
+#   hf download pthan12/AIGenImages2026 --repo-type dataset --local-dir .
+#   tar -xzf aigenimages2026.tar.gz          # the archive can be deleted afterwards
+#   mv mnt/cephfs/home/common/datasets/online_sid_dataset/AIGenImages/AIGenImages2026/* .
+#   rm -r mnt
+#   cd -
+#
+# Then run:
+#
+#   python evaluate.py --config configs/datasets/aigenimages2026.yaml
+#   python benchmark.py --config configs/datasets/aigenimages2026.yaml
+
+realPath: ../datasets/AIGenImages2026/val/0_real
+fakePath: ../datasets/AIGenImages2026/val/1_fake
+
+# Labels saved with the results. The results go to <resultFolder>/aigenimages2026/...
+source: aigenimages2026
+generativeModel: aigenimages2026      # 19 models scored together; family 'mixed' in configs/families.yaml

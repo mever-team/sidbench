@@ -1,0 +1,67 @@
+# ojha2023 (one of the test sets of the original SIDBench paper)
+#
+#   Paper:    https://arxiv.org/abs/2302.10174 (Ojha et al., "Towards Universal Fake Image Detectors that
+#             Generalize Across Generative Models", CVPR 2023, the UnivFD paper)
+#   Code:     https://github.com/WisconsinAIVision/UniversalFakeDetect
+#   Download: https://drive.google.com/file/d/1FXlGIRh_Ud3cScMgSVDbEWmPDmjcrm1t/view (no login needed, 918 MB)
+#
+# 8 fake subsets of 1,000 images each, all 256x256 PNG:
+#   dalle                                   DALL-E mini
+#   glide_100_10, glide_100_27, glide_50_27 Glide, with different numbers of sampling steps
+#   guided                                  guided diffusion (ADM), class-conditional on ImageNet
+#   ldm_100, ldm_200, ldm_200_cfg           Latent Diffusion, 100 or 200 steps, the last with guidance
+# and 2 folders of 1,000 real JPEG images: laion (256x256), the real images for every subset except guided,
+# and imagenet (about 500x375), the real images for guided. The original SIDBench paired them the same way
+# and used the same names, so the results can be compared with it.
+#
+# The rows share their real images (7 of them use laion), so they are not independent results.
+# The fakes were never compressed but the real images are JPEG, so a detector can partly tell them apart by
+# the JPEG traces alone. The JPEG degradations of benchmark.py compress both sides and remove that difference.
+#
+# Download and unzip it into a datasets folder next to the sidbench folder. gdown downloads from Google Drive
+# (pip install gdown). From the sidbench folder:
+#
+#   mkdir -p ../datasets/ojha2023 && cd ../datasets/ojha2023
+#   gdown 1FXlGIRh_Ud3cScMgSVDbEWmPDmjcrm1t
+#   unzip -q diffusion_datasets.zip
+#   cd -
+#
+# If gdown says the file has been downloaded too many times, open the link above in a browser and save the
+# file into ../datasets/ojha2023 instead. Then run:
+#
+#   python evaluate.py --config configs/datasets/ojha2023.yaml
+#   python benchmark.py --config configs/datasets/ojha2023.yaml
+
+datasets:
+  - real_path: ../datasets/ojha2023/diffusion_datasets/laion/0_real
+    fake_path: ../datasets/ojha2023/diffusion_datasets/dalle/1_fake
+    source: ojha2023
+    generative_model: dalle
+  - real_path: ../datasets/ojha2023/diffusion_datasets/laion/0_real
+    fake_path: ../datasets/ojha2023/diffusion_datasets/glide_100_10/1_fake
+    source: ojha2023
+    generative_model: glide_100_10
+  - real_path: ../datasets/ojha2023/diffusion_datasets/laion/0_real
+    fake_path: ../datasets/ojha2023/diffusion_datasets/glide_100_27/1_fake
+    source: ojha2023
+    generative_model: glide_100_27
+  - real_path: ../datasets/ojha2023/diffusion_datasets/laion/0_real
+    fake_path: ../datasets/ojha2023/diffusion_datasets/glide_50_27/1_fake
+    source: ojha2023
+    generative_model: glide_50_27
+  - real_path: ../datasets/ojha2023/diffusion_datasets/imagenet/0_real
+    fake_path: ../datasets/ojha2023/diffusion_datasets/guided/1_fake
+    source: ojha2023
+    generative_model: guided
+  - real_path: ../datasets/ojha2023/diffusion_datasets/laion/0_real
+    fake_path: ../datasets/ojha2023/diffusion_datasets/ldm_100/1_fake
+    source: ojha2023
+    generative_model: ldm_100
+  - real_path: ../datasets/ojha2023/diffusion_datasets/laion/0_real
+    fake_path: ../datasets/ojha2023/diffusion_datasets/ldm_200/1_fake
+    source: ojha2023
+    generative_model: ldm_200
+  - real_path: ../datasets/ojha2023/diffusion_datasets/laion/0_real
+    fake_path: ../datasets/ojha2023/diffusion_datasets/ldm_200_cfg/1_fake
+    source: ojha2023
+    generative_model: ldm_200_cfg

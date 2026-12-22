@@ -1,0 +1,43 @@
+# ITW-SM, one row per social media platform (optional; configs/datasets/itw_sm.yaml scores the whole dataset)
+#
+# Each platform has its own real and fake images, so the rows are separate, fair comparisons:
+#
+#   Platform    Real   Fake
+#   Facebook    1,318  1,033
+#   Instagram   1,206  2,179
+#   LinkedIn    1,269    931
+#   X           1,207    857
+#
+# The share of fake images differs per platform (42% to 64%), which moves AP a little. roc_auc in
+# metrics.json doesn't depend on it.
+#
+# Download the dataset as described in configs/datasets/itw_sm.yaml. The images aren't split into platform
+# folders, so first run this once. It makes a folder per platform with links to the images (no copies,
+# no extra disk space), using the platform column of metadata.csv:
+#
+#   python scripts/prepare_itw_sm.py ../datasets/ITW-SM
+#
+# Then run:
+#
+#   python evaluate.py --config configs/datasets/itw_sm_by_platform.yaml
+#   python benchmark.py --config configs/datasets/itw_sm_by_platform.yaml
+#
+# The results go to <resultFolder>/itw_sm_by_platform/..., apart from the whole-dataset results.
+
+datasets:
+  - real_path: ../datasets/ITW-SM/by_platform/facebook/0_real
+    fake_path: ../datasets/ITW-SM/by_platform/facebook/1_fake
+    source: itw_sm_by_platform
+    generative_model: itw_sm_facebook
+  - real_path: ../datasets/ITW-SM/by_platform/instagram/0_real
+    fake_path: ../datasets/ITW-SM/by_platform/instagram/1_fake
+    source: itw_sm_by_platform
+    generative_model: itw_sm_instagram
+  - real_path: ../datasets/ITW-SM/by_platform/linkedin/0_real
+    fake_path: ../datasets/ITW-SM/by_platform/linkedin/1_fake
+    source: itw_sm_by_platform
+    generative_model: itw_sm_linkedin
+  - real_path: ../datasets/ITW-SM/by_platform/x/0_real
+    fake_path: ../datasets/ITW-SM/by_platform/x/1_fake
+    source: itw_sm_by_platform
+    generative_model: itw_sm_x

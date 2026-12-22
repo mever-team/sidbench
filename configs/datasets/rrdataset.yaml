@@ -1,0 +1,46 @@
+# RRDataset (Real-world Robustness Dataset), test part
+#
+#   Paper:    https://arxiv.org/abs/2509.09172 (ICCV 2025)
+#   Download: https://zenodo.org/records/14963880 (CC BY 4.0, no login needed)
+#
+# The same images in 3 versions, one row each:
+#   original    the images as they were                                  8,500 real / 8,500 fake
+#   transfer    the same images after being shared on social media       8,500 real / 8,500 fake
+#   redigital   the same images photographed or scanned again            8,499 real / 8,500 fake
+# so the rows show how much a detector loses under each condition. They contain the same images, so they are
+# not independent results.
+# The fake images come from several generators and the file names only give their topic (e.g. Culture_&_Religion),
+# not the generator, so each row is scored as a whole (family 'mixed' in configs/families.yaml).
+#
+# Worth knowing when reading the results:
+#   - in 'original' most fake images are PNG and the real ones JPEG, so a detector can partly tell them apart
+#     by the JPEG traces alone. The other two rows are JPEG on both sides.
+#   - the real images are larger than the fake ones (median about 0.75 against 0.26 megapixels).
+#
+# Download and unpack the test part (20.1 GB) into a datasets folder next to the sidbench folder. The other file on
+# the Zenodo page is training data and isn't needed. From the sidbench folder:
+#
+#   mkdir -p ../datasets/RRDataset && cd ../datasets/RRDataset
+#   wget -c -O RRDataset_test.tar.gz "https://zenodo.org/records/14963880/files/RRDataset_test.tar.gz?download=1"
+#   md5sum RRDataset_test.tar.gz             # should print 13c3ff3d61986170cc0c8cf76a35cd4b
+#   tar -xzf RRDataset_test.tar.gz           # makes RRDataset_final/
+#   cd -
+#
+# Then run:
+#
+#   python evaluate.py --config configs/datasets/rrdataset.yaml
+#   python benchmark.py --config configs/datasets/rrdataset.yaml --maxSample 1000
+
+datasets:
+  - real_path: ../datasets/RRDataset/RRDataset_final/original/real
+    fake_path: ../datasets/RRDataset/RRDataset_final/original/ai
+    source: rrdataset
+    generative_model: rrdataset_original
+  - real_path: ../datasets/RRDataset/RRDataset_final/transfer/real
+    fake_path: ../datasets/RRDataset/RRDataset_final/transfer/ai
+    source: rrdataset
+    generative_model: rrdataset_transfer
+  - real_path: ../datasets/RRDataset/RRDataset_final/redigital/real
+    fake_path: ../datasets/RRDataset/RRDataset_final/redigital/ai
+    source: rrdataset
+    generative_model: rrdataset_redigital
