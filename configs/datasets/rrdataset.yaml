@@ -8,7 +8,7 @@
 #   transfer    the same images after being shared on social media       8,500 real / 8,500 fake
 #   redigital   the same images photographed or scanned again            8,499 real / 8,500 fake
 # so the rows show how much a detector loses under each condition. They contain the same images, so they are
-# not independent results. Each row is half real and half fake, so AP can be read as usual.
+# not independent results.
 # The fake images come from several generators and the file names only give their topic (e.g. Culture_&_Religion),
 # not the generator, so each row is scored as a whole (family 'mixed' in configs/families.yaml).
 #
@@ -30,12 +30,6 @@
 #
 #   python evaluate.py --config configs/datasets/rrdataset.yaml
 #   python benchmark.py --config configs/datasets/rrdataset.yaml --maxSample 1000
-#
-# The dataset has 51,000 images: one model on all of it takes roughly 15-20 minutes, so the full benchmark
-# (all models and degradations) would take about a day. --maxSample 1000 uses 1,000 real and 1,000 fake
-# images per row and takes about 3-4 hours.
-# Other options can be added on the command line, e.g. --modelName Rine (--ckpt is only needed for other weights)
-# If you keep the dataset somewhere else, change the paths below.
 
 datasets:
   - real_path: ../datasets/RRDataset/RRDataset_final/original/real

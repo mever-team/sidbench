@@ -16,7 +16,7 @@
 #
 #   mkdir -p ../datasets/AIGenImages2026 && cd ../datasets/AIGenImages2026
 #   hf download pthan12/AIGenImages2026 --repo-type dataset --local-dir .
-#   tar -xzf aigenimages2026.tar.gz
+#   tar -xzf aigenimages2026.tar.gz          # the archive can be deleted afterwards
 #   mv mnt/cephfs/home/common/datasets/online_sid_dataset/AIGenImages/AIGenImages2026/* .
 #   rm -r mnt
 #   cd -
@@ -25,10 +25,6 @@
 #
 #   python evaluate.py --config configs/datasets/aigenimages2026.yaml
 #   python benchmark.py --config configs/datasets/aigenimages2026.yaml
-#
-# The full benchmark (all models and degradations) takes about an hour.
-# Other options can be added on the command line, e.g. --modelName Rine (--ckpt is only needed for other weights)
-# If you keep the dataset somewhere else, change the two paths below.
 
 realPath: ../datasets/AIGenImages2026/val/0_real
 fakePath: ../datasets/AIGenImages2026/val/1_fake

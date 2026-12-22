@@ -11,7 +11,7 @@
 #                 san (super-resolution), deepfake (face swaps from FaceForensics++), whichfaceisreal (StyleGAN faces)
 # Each subset gets its own row in the results, labelled with its folder name. In progan, stylegan, stylegan2 and
 # cyclegan the images are split further into object classes (progan/airplane/0_real, ...); these are scored
-# together as one row per subset. Each row is about half real and half fake, so AP can be read as usual.
+# together as one row per subset.
 # Most of the models in SIDBench were trained on ProGAN images like the ones in the progan subset, so that row
 # shows how well a model does on the kind of images it was trained on.
 #
@@ -20,18 +20,13 @@
 #   cd ..
 #   mkdir -p datasets && cd datasets
 #   wget -c https://huggingface.co/datasets/sywang/CNNDetection/resolve/main/CNN_synth_testset.zip
-#   unzip -q CNN_synth_testset.zip           # makes CNN_synth_testset/, the zip can be deleted afterwards
+#   unzip -q CNN_synth_testset.zip -d CNN_synth_testset     # the zip can be deleted afterwards
 #   cd ../sidbench
 #
 # Then run:
 #
 #   python evaluate.py --config configs/datasets/wang2020.yaml
 #   python benchmark.py --config configs/datasets/wang2020.yaml --maxSample 500
-#
-# One model on all 90,000 images takes about 25 minutes, so the full benchmark (all models and degradations) would
-# take about 2 days. --maxSample 500 uses 500 real and 500 fake images per subset and takes a few hours.
-# Other options can be added on the command line, e.g. --modelName Rine (--ckpt is only needed for other weights)
-# If you keep the dataset somewhere else, change the path below.
 
 dataRoot: ../datasets/CNN_synth_testset
 

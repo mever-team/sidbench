@@ -8,7 +8,7 @@
 #   LinkedIn    1,269    931
 #   X           1,207    857
 #
-# The share of fake images differs per platform (39% to 64%), which moves AP a little. roc_auc in
+# The share of fake images differs per platform (42% to 64%), which moves AP a little. roc_auc in
 # metrics.json doesn't depend on it.
 #
 # Download the dataset as described in configs/datasets/itw_sm.yaml. The images aren't split into platform
@@ -23,7 +23,6 @@
 #   python benchmark.py --config configs/datasets/itw_sm_by_platform.yaml
 #
 # The results go to <resultFolder>/itw_sm_by_platform/..., apart from the whole-dataset results.
-# If you keep the dataset somewhere else, change the paths below.
 
 datasets:
   - real_path: ../datasets/ITW-SM/by_platform/facebook/0_real

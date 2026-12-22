@@ -4,14 +4,15 @@
 #   Fakes:    https://zenodo.org/records/10066460 (CC BY-NC-SA 4.0, no login needed)
 #   Reals:    RAISE-1k, http://loki.disi.unitn.it/RAISE/download.html (free form to fill in, non-commercial research only)
 #
-# 9,000 fake PNG images, 1,000 from each of 9 diffusion generators (Glide, DALL-E 2 and 3, Firefly, Midjourney v5,
+# 9,000 fake images, 1,000 from each of 9 diffusion generators (Glide, DALL-E 2 and 3, Firefly, Midjourney v5,
 # Stable Diffusion 1.3, 1.4, 2 and XL). Their prompts were written from the 1,000 photos of RAISE-1k, which are
-# used as the real images (uncompressed TIFF camera photos, 3008x2000 to 4928x3264). Neither part has been
-# compressed or resized, so the degradations of benchmark.py are the only ones applied.
+# used as the real images (lossless TIFF camera photos, 3008x2000 to 4928x3264). The authors did not compress
+# or resize any image. The fakes are PNG, except Firefly's, which are JPEG files (quality about 95) with a
+# .png name.
 #
 # Each generator is scored against the same real images, so the 9 rows share their real half and are not
-# independent results. Each row is about half real and half fake, so AP can be read as usual. The original
-# SIDBench used the same source and generator names, so the results can be compared with it.
+# independent results. The original SIDBench used the same source and generator names, so the results can be
+# compared with it.
 #
 # One RAISE-1k photo, r0bf7f938t.TIF, is broken on the RAISE server itself (it can't be opened), so it has
 # to be removed and 999 real images are used.
@@ -34,9 +35,6 @@
 #
 #   python evaluate.py --config configs/datasets/synthbuster.yaml
 #   python benchmark.py --config configs/datasets/synthbuster.yaml
-#
-# Other options can be added on the command line, e.g. --modelName Rine (--ckpt is only needed for other weights)
-# If you keep the dataset somewhere else, change the paths below.
 
 datasets:
   - real_path: ../datasets/Synthbuster/raise

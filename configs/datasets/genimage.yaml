@@ -8,23 +8,20 @@
 #   adm, biggan, glide, midjourney-v5, stable-diffusion-1-4, vqdm, wukong   6,000 real / 6,000 fake each
 #   stable-diffusion-1-5                                                     8,000 real / 8,000 fake
 # 50,000 real and 50,000 fake images in total. The fakes were made from ImageNet class names, so both sides show
-# the same kinds of objects. Each row is half real and half fake, so AP can be read as usual.
+# the same kinds of objects.
 # All real images are JPEG and all fake ones PNG, so a detector can partly tell them apart by the JPEG traces
 # alone. The JPEG degradations of benchmark.py compress both sides and remove that difference.
 #
 # Download: about 600 GB of split zip files (one zip per generator, split into many parts), most of it the
 # training set, which isn't needed. Only the val folders (about 24 GB) are unpacked, then the zips can be deleted.
 #
-# Google Drive downloads are easiest with rclone (sudo dnf install rclone, or see rclone.org). rclone's shared
-# Google login no longer works, so first make your own free client ID, as described at
-# https://rclone.org/drive/#making-your-own-client-id, and give it to "rclone config" when making a remote
-# named gdrive (Google Drive, read-only scope). Then, from the sidbench folder:
+# Download with rclone, set up with a Google Drive remote named gdrive (https://rclone.org/drive/).
+# From the sidbench folder:
 #
 #   mkdir -p ../datasets/GenImage
 #   rclone copy gdrive: ../datasets/GenImage --drive-root-folder-id 1jGt10bwTbhEZuGXLyvrCuxOI0cBqQ1FS -P --transfers 4
 #
-# Rerun the same line if it stops: finished files are skipped. Then unpack only the val folders with 7z
-# (sudo dnf install 7zip), which reads the split zips directly, and delete the zips:
+# Then unpack only the val folders with 7z, which reads the split zips directly, and delete the zips:
 #
 #   cd ../datasets/GenImage
 #   for d in */; do (cd "$d" && 7z x *.zip "*/val/*" -r -o.); done
@@ -35,11 +32,6 @@
 #
 #   python evaluate.py --config configs/datasets/genimage.yaml
 #   python benchmark.py --config configs/datasets/genimage.yaml --maxSample 500
-#
-# One model on all 100,000 images takes about 25-30 minutes, so the full benchmark (all models and degradations)
-# would take about 2 days. --maxSample 500 uses 500 real and 500 fake images per generator and takes about 3-4 hours.
-# Other options can be added on the command line, e.g. --modelName Rine (--ckpt is only needed for other weights)
-# If you keep the dataset somewhere else, change the paths below.
 
 datasets:
   - real_path: ../datasets/GenImage/ADM/imagenet_ai_0508_adm/val/nature

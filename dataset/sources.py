@@ -211,7 +211,7 @@ def check_datasets(datasets):
                 message += (f' A folder holding both kinds needs a {REAL_MARKER} and a {FAKE_MARKER} folder '
                             f'inside it (they can be nested, e.g. car/{REAL_MARKER}).')
             else:
-                message += ' Check that the folder holds .png, .jpg, .jpeg, .bmp or .tif images.'
+                message += ' Check that the folder holds .png, .jpg, .jpeg, .bmp, .tif or .tiff images.'
             problems.append(message)
 
     return notes, problems

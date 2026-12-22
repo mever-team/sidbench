@@ -14,8 +14,7 @@
 # and imagenet (about 500x375), the real images for guided. The original SIDBench paired them the same way
 # and used the same names, so the results can be compared with it.
 #
-# The rows share their real images (7 of them use laion), so they are not independent results. Each row is
-# half real and half fake, so AP can be read as usual.
+# The rows share their real images (7 of them use laion), so they are not independent results.
 # The fakes were never compressed but the real images are JPEG, so a detector can partly tell them apart by
 # the JPEG traces alone. The JPEG degradations of benchmark.py compress both sides and remove that difference.
 #
@@ -32,9 +31,6 @@
 #
 #   python evaluate.py --config configs/datasets/ojha2023.yaml
 #   python benchmark.py --config configs/datasets/ojha2023.yaml
-#
-# Other options can be added on the command line, e.g. --modelName Rine (--ckpt is only needed for other weights)
-# If you keep the dataset somewhere else, change the paths below.
 
 datasets:
   - real_path: ../datasets/ojha2023/diffusion_datasets/laion/0_real
